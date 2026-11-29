@@ -1,0 +1,3580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkBuddy 记忆海 · Memory Sea</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #05060b; overflow: hidden; }
+  body { font: 13px/1.5 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; color: #cfd6e4; }
+  #sea { position: fixed; inset: 0; display: block; }
+  .hud { position: fixed; z-index: 3; background: rgba(10, 13, 22, .72); border: 1px solid rgba(120, 160, 255, .18);
+         border-radius: 12px; backdrop-filter: blur(8px); }
+  #top { top: 16px; left: 16px; padding: 12px 16px; max-width: 380px; }
+  #top h1 { margin: 0 0 4px; font-size: 15px; font-weight: 600; letter-spacing: .12em; color: #9fc1ff; }
+  #top .sub { color: #6d7891; font-size: 12px; }
+  #top .stats { margin-top: 8px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #8e9ab5; }
+  #top .stats b { color: #dbe6ff; font-weight: 600; }
+  #top .legend { margin-top: 8px; display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: #7d88a3; }
+  #top .legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }
+
+  /* 搜索：输入 → 下拉 → 直接飞过去 */
+  #searchWrap { position: relative; margin-top: 10px; }
+  #searchWrap .mag { position: absolute; left: 10px; top: 50%; width: 11px; height: 11px; margin-top: -6px;
+                     border: 1.5px solid #6d7891; border-radius: 50%; pointer-events: none; }
+  #searchWrap .mag::after { content: ''; position: absolute; right: -4px; bottom: -3px; width: 6px; height: 1.5px;
+                            background: #6d7891; transform: rotate(45deg); }
+  #searchInput { width: 100%; padding: 6px 9px 6px 28px; border-radius: 8px; font-size: 12px; font-family: inherit;
+                 background: rgba(255, 255, 255, .05); color: #dbe6ff; border: 1px solid rgba(120, 160, 255, .22);
+                 outline: none; transition: border-color .18s, background .18s; }
+  #searchInput::placeholder { color: #5b6478; }
+  #searchInput:focus { border-color: rgba(120, 160, 255, .55); background: rgba(120, 160, 255, .1); }
+  #searchList { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 8; display: none;
+                padding: 4px; max-height: 330px; overflow: auto; border-radius: 10px;
+                background: rgba(10, 13, 22, .97); border: 1px solid rgba(120, 160, 255, .26);
+                box-shadow: 0 18px 44px rgba(0, 0, 0, .6); }
+  #searchList.on { display: block; }
+  #searchList .item { display: flex; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 7px; cursor: pointer; }
+  #searchList .item:hover, #searchList .item.sel { background: rgba(120, 160, 255, .18); }
+  #searchList .item i { flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; }
+  #searchList .item .t { flex: 1 1 auto; min-width: 0; font-size: 12px; color: #cfd9ec;
+                         overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #searchList .item .t b { color: #ffe9a8; font-weight: 600; }
+  #searchList .item .m { flex: 0 0 auto; font-size: 10px; color: #6d7891; }
+  #searchList .none { padding: 12px 8px; font-size: 12px; color: #6d7891; text-align: center; }
+  #detail { right: 16px; bottom: 16px; width: 320px; padding: 12px 14px; display: none; pointer-events: none; }
+  #detail.on { display: block; }
+  #detail .k { color: #6d7891; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  #detail .text { margin: 6px 0 10px; color: #e8eeff; font-size: 14px; line-height: 1.6; word-break: break-word; white-space: pre-wrap; }
+  #detail .chain { margin-top: 6px; font-size: 11px; color: #8ba1c8; }
+  #detail .row { display: flex; gap: 10px; flex-wrap: wrap; color: #7f8aa5; font-size: 12px; }
+  #detail .tags span { display: inline-block; margin: 0 6px 6px 0; padding: 1px 8px; border-radius: 999px;
+                       background: rgba(120, 160, 255, .12); color: #a9c1ff; font-size: 11px; }
+  #tools { left: 16px; bottom: 16px; padding: 8px; display: flex; gap: 6px; align-items: center;
+           flex-wrap: wrap; max-width: min(97vw, 1180px); }
+  /* 环绕时的一层镜头暗角：四角压暗一点，画面像「在拍」，中间那团星海更聚 */
+  #cine { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .9s ease;
+          background: radial-gradient(ellipse 72% 72% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(2, 4, 10, .5) 100%); }
+  body.orbit #cine { opacity: 1; }
+  #tools .sep { width: 1px; align-self: stretch; background: rgba(120, 160, 255, .18); margin: 0 2px; }
+  #tools button.fly { background: rgba(255, 205, 120, .12); color: #f2d9a8; border-color: rgba(255, 205, 120, .28); }
+  #tools button.fly:hover { background: rgba(255, 205, 120, .24); }
+  #tools button.fly.on { background: rgba(255, 205, 120, .34); color: #fff4dd; }
+  #tools .ordgrp { display: flex; align-items: center; gap: 3px; padding: 0 2px 0 4px;
+                   border-left: 1px solid rgba(120, 160, 255, .18); margin-left: 2px; }
+  #tools .ordgrp b { font-size: 10px; font-weight: 500; color: #7f8aa4; letter-spacing: .08em; margin-right: 1px; }
+  #tools .ordgrp button.ord { padding: 3px 6px; font-size: 11px; border-radius: 6px; line-height: 1.25;
+                              background: rgba(255, 205, 120, .08); color: #cbb488; border-color: rgba(255, 205, 120, .2); }
+  #tools .ordgrp button.ord:hover { background: rgba(255, 205, 120, .2); color: #f5e4c4; }
+  #tools .ordgrp button.ord.on { background: rgba(255, 205, 120, .34); color: #fff4dd; border-color: rgba(255, 205, 120, .55); }
+  #tools .speed { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #8e9ab5;
+                  padding: 0 6px 0 4px; }
+  #tools .speed b { color: #dbe6ff; font-weight: 600; min-width: 32px; }
+  #tools .speed input { width: 86px; accent-color: #ffcd78; height: 14px; }
+  #flight { top: 16px; left: 50%; transform: translateX(-50%); width: 340px; padding: 9px 12px 10px; display: none; }
+  #flight.on { display: block; }
+  #flight .fhead { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #f2d9a8; }
+  #flight .fhead #fStep { color: #8e9ab5; margin-left: auto; }
+  #flight .fhead button { background: rgba(255, 255, 255, .08); color: #cfd6e4; border: 1px solid rgba(120, 160, 255, .22);
+                          border-radius: 7px; font-size: 11px; padding: 2px 8px; cursor: pointer; }
+  #flight .fhead button.paused { color: #ffd9a0; border-color: rgba(255, 205, 120, .55); background: rgba(255, 205, 120, .14); }
+  #flight .fbar { margin: 7px 0 6px; height: 2px; background: rgba(120, 160, 255, .16); border-radius: 2px; overflow: hidden; }
+  #flight .fbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffcd78, #ffb86b);
+                    box-shadow: 0 0 8px rgba(255, 205, 120, .7); transition: width .2s linear; }
+  #flight .fnow { font-size: 11px; color: #7f8aa5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tools button { background: rgba(120, 160, 255, .1); color: #b8c9ee; border: 1px solid rgba(120, 160, 255, .22);
+                  border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+  #tools button:hover { background: rgba(120, 160, 255, .2); }
+  #tools button.on { background: rgba(120, 160, 255, .3); color: #fff; }
+  #hint { position: fixed; left: 18px; bottom: 64px; color: #47506a; font-size: 11px; z-index: 2; white-space: nowrap; }
+
+  /* 右侧：界面 / 直线 / 光效 */
+  #side { top: 16px; right: 16px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  #side button { background: rgba(120, 160, 255, .1); color: #b8c9ee; border: 1px solid rgba(120, 160, 255, .22);
+                 border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer; min-width: 58px; }
+  #side button:hover { background: rgba(120, 160, 255, .2); }
+  #side button.on { background: rgba(120, 160, 255, .3); color: #fff; }
+  #side button.fx { background: rgba(190, 165, 255, .14); color: #d9ccff; border-color: rgba(190, 165, 255, .3); }
+  #side button.fx.on { background: rgba(190, 165, 255, .34); color: #fff; }
+  #side button.hitfx { background: rgba(120, 230, 255, .13); color: #bfefff; border-color: rgba(120, 230, 255, .3); }
+  #side button.hitfx.on { background: rgba(120, 230, 255, .32); color: #fff; }
+  #side button.music { background: rgba(255, 140, 190, .13); color: #ffc6de; border-color: rgba(255, 140, 190, .3); }
+  #side button.music.on { background: rgba(255, 140, 190, .32); color: #fff; }
+
+  .fxpanel { top: 16px; right: 86px; width: 344px; padding: 10px 12px 12px; display: none; max-height: 74vh; }
+  .fxpanel.on { display: block; }
+  .fxpanel .fxhead { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #d9ccff; margin-bottom: 8px; }
+  .fxpanel .fxhead b { font-weight: 600; letter-spacing: .1em; }
+  .fxpanel .fxhead .now { color: #8e9ab5; margin-left: auto; }
+  .fxpanel .fxhead .cnt { color: #5b6478; font-size: 11px; }
+  .fxpanel .fxgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+                     max-height: calc(74vh - 60px); overflow: auto; padding-right: 2px; }
+  .fxpanel .chip { display: flex; align-items: center; gap: 6px; padding: 5px 7px; font-size: 11px; cursor: pointer;
+                   background: rgba(255, 255, 255, .04); color: #a9b6d2; border: 1px solid rgba(120, 160, 255, .16);
+                   border-radius: 8px; text-align: left; overflow: hidden; white-space: nowrap; }
+  .fxpanel .chip:hover { background: rgba(120, 160, 255, .16); color: #fff; }
+  .fxpanel .chip.on { background: rgba(190, 165, 255, .26); color: #fff; border-color: rgba(190, 165, 255, .5); }
+  .fxpanel .chip i { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; }
+  .fxpanel .chip span { overflow: hidden; text-overflow: ellipsis; }
+  #hitPanel .fxhead { color: #bfefff; }
+  #hitPanel .chip.on { background: rgba(120, 230, 255, .26); border-color: rgba(120, 230, 255, .5); }
+
+  /* 网易云外链播放器：留在 DOM 里出声，但人眼看不见 */
+  #bgm { position: fixed; left: -3000px; top: 0; width: 320px; height: 86px; border: 0;
+         opacity: 0; pointer-events: none; z-index: 0; }
+  #toast { position: fixed; left: 50%; bottom: 62px; transform: translateX(-50%) translateY(8px); z-index: 4;
+           padding: 7px 14px; border-radius: 999px; font-size: 12px; color: #ffd7e8;
+           background: rgba(24, 10, 20, .84); border: 1px solid rgba(255, 140, 190, .3);
+           opacity: 0; transition: opacity .3s ease, transform .3s ease; pointer-events: none; }
+  #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* UI 隐藏：整层淡出；要唤回来得把鼠标送到屏幕最上沿 */
+  .hud, #hint { transition: opacity .32s ease; }
+  body.noui .hud, body.noui #hint { opacity: 0; pointer-events: none; }
+  /* 顶端唤出提示：隐藏后鼠标靠近屏幕顶部才浮现一条细光，告诉你「这里能拉下来」 */
+  #uiEdge { position: fixed; left: 0; right: 0; top: 0; height: 14px; z-index: 5;
+            pointer-events: none; opacity: 0; transition: opacity .22s ease; }
+  #uiEdge::before { content: ''; position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+                    width: min(46vw, 420px); height: 2px; border-radius: 0 0 2px 2px;
+                    background: linear-gradient(90deg, transparent, rgba(170, 205, 255, .62), transparent); }
+  #uiEdge::after { content: '界面'; position: absolute; left: 50%; top: 2px; transform: translateX(-50%);
+                   font-size: 10px; letter-spacing: .18em; color: rgba(190, 210, 245, .52); }
+  body.noui.edge #uiEdge { opacity: 1; }
+  #error { position: fixed; inset: 0; display: none; place-items: center; z-index: 5; color: #ff9a9a; font-size: 14px; }
+</style>
+</head>
+<body>
+<canvas id="sea"></canvas>
+<div id="cine"></div>
+<div id="uiEdge"></div>
+
+<div class="hud" id="top">
+  <h1>WORKBUDDY 记忆海</h1>
+  <div class="sub">每一次对话、每一个产物、每一天，都沉在这片海里</div>
+  <div class="stats" id="stats"></div>
+  <div class="legend">
+    <span><i id="lgMain" style="background:rgb(190,165,255)"></i>对话主线 · 恒星</span>
+    <span><i id="lgEvent" style="background:rgb(150,190,255)"></i>对话 · 行星</span>
+    <span><i id="lgFact" style="background:rgb(130,230,200)"></i>产物 · 卫星</span>
+    <span><i id="lgDiary" style="background:rgb(255,205,120)"></i>日记</span>
+  </div>
+  <div id="searchWrap">
+    <i class="mag"></i>
+    <input id="searchInput" type="text" placeholder="搜一句话 / 一件产物 / 一个主题" autocomplete="off" spellcheck="false">
+    <div id="searchList"></div>
+  </div>
+</div>
+
+<div class="hud" id="detail">
+  <div class="k" id="dKind">经历</div>
+  <div class="text" id="dText"></div>
+  <div class="row"><span id="dTime"></span><span id="dTopic"></span><span id="dSource"></span></div>
+  <div class="chain" id="dChain"></div>
+  <div class="tags" id="dTags"></div>
+</div>
+
+<div class="hud" id="tools">
+  <button id="btnFocus" class="on" title="只把本轮检索命中的点连亮">高亮焦点</button>
+  <button id="btnLabels" class="on" title="显示/隐藏每个点旁边的经历文字">标签</button>
+  <button id="btnRecent" title="只看最近 300 个点">最近 300</button>
+  <button id="btnReset" title="回到初始视角">复位</button>
+  <span class="sep"></span>
+  <button id="btnMain" class="on" title="显示 / 隐藏恒星（一条对话主线）">恒星</button>
+  <button id="btnTalk" class="on" title="显示 / 隐藏行星（这场对话里聊过的每一件事）">行星</button>
+  <button id="btnArtifacts" class="on" title="显示 / 隐藏卫星（每条对话产出的文件）">卫星</button>
+  <span class="sep"></span>
+  <button id="btnFlyPlanet" class="fly" title="一轮一轮地飞：对话主线 → 这场对话说过的话 → 它的产物，飞完再进下一轮；站序看右边的「站序」">遨游 · 行星</button>
+  <button id="btnFlyNebula" class="fly" title="在对话主线之间连续穿越">遨游 · 恒星</button>
+  <button id="btnFlyOrbit" class="fly orbit" title="飞船贴着包裹整片星海的球面飞（球本身不画出来），每一镜换一个随机机位：有时收全景，有时推成长焦近景 / 微距，只拍其中一团；滚轮可以自己再推拉">遨游 · 环绕</button>
+  <span class="ordgrp" id="ordGrp" title="遨游的站点顺序：顺着时间 / 倒着时间 / 每次重新打乱">
+    <b>站序</b>
+    <button class="ord" data-ord="seq" title="按时间从早到晚">顺序</button>
+    <button class="ord" data-ord="rev" title="按时间从晚到早，先看最近的">倒序</button>
+    <button class="ord" data-ord="rand" title="每次开始都重新洗一遍，走法不重复">随机</button>
+  </span>
+  <label class="speed" title="遨游速度"><span>速度</span><input id="speed" type="range" min="0.3" max="3" step="0.1" value="1"><b id="speedVal">1.0×</b></label>
+</div>
+
+<div class="hud" id="flight">
+  <div class="fhead"><span id="fMode">遨游</span><span id="fStep"></span><button id="fStop">停止</button></div>
+  <div class="fbar"><i id="fProgress"></i></div>
+  <div class="fnow" id="fNow"></div>
+</div>
+
+<div class="hud" id="side">
+  <button id="btnUI" class="on" title="隐藏 / 显示全部界面（隐藏后把鼠标送到屏幕最上沿唤回）">UI</button>
+  <button id="btnLines" class="on" title="显示 / 隐藏点与点之间的直线">直线</button>
+  <button id="btnFX" class="fx" title="换一种整体光效">光效</button>
+  <button id="btnHitFX" class="hitfx" title="换一种「击中节点」时的爆闪样式">击中</button>
+  <button id="btnMusic" class="music" title="Lost and Found (Slowed) - XdrianGM">♪</button>
+</div>
+
+<div class="hud fxpanel" id="fxPanel">
+  <div class="fxhead"><b>光效</b><span class="now" id="fxNow">经典星海</span><span class="cnt">共 30 种</span></div>
+  <div class="fxgrid" id="fxGrid"></div>
+</div>
+
+<div class="hud fxpanel" id="hitPanel">
+  <div class="fxhead"><b>击中节点光效</b><span class="now" id="hitNow">光球脉冲</span><span class="cnt">共 30 种</span></div>
+  <div class="fxgrid" id="hitGrid"></div>
+</div>
+
+<iframe id="bgm" title="网易云音乐外链播放器" allow="autoplay" scrolling="no" frameborder="no"></iframe>
+<div id="toast"></div>
+
+<div id="hint">滚轮缩放 · 拖动旋转 · 点星看原文 · Esc 退出遨游 · U 界面（隐藏后移到最顶部唤出）/ L 连线</div>
+<div id="error"></div>
+
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const canvas = document.getElementById('sea');
+  const ctx = canvas.getContext('2d');
+  const elStats = document.getElementById('stats');
+  const elError = document.getElementById('error');
+  const detail = document.getElementById('detail');
+
+  const KIND_LABEL = { event: '对话', feeling: '心情', fact: '产物', plan: '约定', conclusion: '对话主线' };
+  const KIND_COLOR = {
+    event: [150, 190, 255], feeling: [255, 160, 210], fact: [130, 230, 200],
+    plan: [255, 210, 140], conclusion: [190, 165, 255],
+  };
+  const DIARY_COLOR = [255, 205, 120];
+
+  // ============ 光效（30 种） ============
+  // pal = [对话, 产物, 对话主线, 日记]；shape 点的形状；halo 主线光环；overlay 全屏氛围；bg 底色
+  const FX_LIST = [
+    { id: 'classic', name: '经典星海', pal: ['#96beff', '#82e6c8', '#bea5ff', '#ffcd78'], shape: 'dot', halo: 'none', overlay: 'none', bg: '' },
+    { id: 'cyber', name: '赛博朋克', pal: ['#00e5ff', '#ff2bd1', '#ffe600', '#ff8a00'], shape: 'dot', halo: 'spike', overlay: 'scan', bg: '#07000f' },
+    { id: 'cell', name: '细胞分子', pal: ['#7dff9e', '#5ce6c8', '#c9ffd8', '#ffe08a'], shape: 'dot', halo: 'cell', overlay: 'none', bg: '#01120c' },
+    { id: 'micro', name: '微观世界', pal: ['#6fe8ff', '#b6ff6f', '#7fa8ff', '#ffd27a'], shape: 'ring', halo: 'cell', overlay: 'bokeh', bg: '' },
+    { id: 'deepsea', name: '深海荧光', pal: ['#37d6ff', '#4dffd2', '#7f9bff', '#ffdf9e'], shape: 'dot', halo: 'aura', overlay: 'none', bg: '#001018' },
+    { id: 'aurora', name: '极光', pal: ['#5cffc8', '#9dff8a', '#8f8bff', '#ffe9a8'], shape: 'dot', halo: 'soft', overlay: 'aurora', bg: '#00080e' },
+    { id: 'lava', name: '熔岩', pal: ['#ff7a18', '#ffd05a', '#ff2d55', '#ffa640'], shape: 'dot', halo: 'soft', overlay: 'ember', bg: '#100300' },
+    { id: 'ice', name: '冰川', pal: ['#bfe9ff', '#a8fff0', '#dbe7ff', '#fff3c4'], shape: 'diamond', halo: 'soft', overlay: 'snow', bg: '#02070f' },
+    { id: 'neonrain', name: '霓虹雨夜', pal: ['#33f0ff', '#ff4fd8', '#a06bff', '#ffd166'], shape: 'dot', halo: 'ripple', overlay: 'rain', bg: '#05000c' },
+    { id: 'film', name: '老电影', pal: ['#e8dcc0', '#d8cba8', '#f0e6c8', '#ffd9a0'], shape: 'dot', halo: 'none', overlay: 'grain', bg: '#0d0a05' },
+    { id: 'blueprint', name: '蓝图', pal: ['#7fd8ff', '#9ce8ff', '#cfe9ff', '#ffe9b0'], shape: 'square', halo: 'none', overlay: 'grid', bg: '#001226' },
+    { id: 'circuit', name: '电路板', pal: ['#66ff9e', '#8affc0', '#b6ff6a', '#ffd98a'], shape: 'square', halo: 'none', overlay: 'circuit', bg: '#000c05' },
+    { id: 'honeycomb', name: '蜂巢', pal: ['#ffcf5a', '#ffb347', '#ffe9a0', '#ffd166'], shape: 'hex', halo: 'none', overlay: 'hexgrid', bg: '#0c0700' },
+    { id: 'stardust', name: '星尘', pal: ['#ffffff', '#dff1ff', '#cfe0ff', '#fff0c2'], shape: 'dot', halo: 'spark', overlay: 'none', bg: '' },
+    { id: 'pixel', name: '像素', pal: ['#7de2ff', '#7dffb0', '#ff9de2', '#ffe066'], shape: 'square', halo: 'none', overlay: 'scan', bg: '#050508' },
+    { id: 'ink', name: '水墨', pal: ['#cfd6e4', '#9fb0c8', '#e8eef8', '#f5e6c8'], shape: 'dot', halo: 'soft', overlay: 'vignette', bg: '#0b0b0d' },
+    { id: 'vapor', name: '蒸汽波', pal: ['#ff8ad8', '#7de2ff', '#c9a0ff', '#ffe066'], shape: 'ring', halo: 'soft', overlay: 'chroma', bg: '#12002a' },
+    { id: 'ginkgo', name: '银杏', pal: ['#ffd86b', '#c8e86b', '#ffe9a0', '#ffcf5a'], shape: 'star', halo: 'none', overlay: 'none', bg: '#0a0800' },
+    { id: 'mono', name: '极简', pal: ['#ffffff', '#d0d0d0', '#a0a0a0', '#e0e0e0'], shape: 'dot', halo: 'none', overlay: 'none', bg: '#000000' },
+    { id: 'matrix', name: '数据流', pal: ['#4dff88', '#7dffb0', '#b8ffce', '#d6ffe0'], shape: 'cross', halo: 'none', overlay: 'rain', bg: '#000600' },
+    { id: 'storm', name: '磁暴', pal: ['#9d7dff', '#6f8bff', '#d0b8ff', '#ffe9a8'], shape: 'dot', halo: 'spike', overlay: 'chroma', bg: '#06000f' },
+    { id: 'coral', name: '珊瑚', pal: ['#ff9a8b', '#ffd3a5', '#ff7b9c', '#ffe1a8'], shape: 'dot', halo: 'cell', overlay: 'none', bg: '#100604' },
+    { id: 'midnight', name: '午夜蓝', pal: ['#6f8bff', '#4d6fd8', '#9db8ff', '#ffd27a'], shape: 'dot', halo: 'soft', overlay: 'vignette', bg: '#01030c' },
+    { id: 'glass', name: '玻璃', pal: ['#cfe9ff', '#e8fbff', '#b8d8ff', '#fff3d6'], shape: 'ring', halo: 'soft', overlay: 'none', bg: '#04070c' },
+    { id: 'galaxy', name: '银河', pal: ['#b8c6ff', '#9aa8ff', '#d8c6ff', '#ffe9b8'], shape: 'dot', halo: 'aura', overlay: 'aurora', bg: '#05030f' },
+    { id: 'bronze', name: '青铜', pal: ['#d9a066', '#8fb98a', '#f0c48a', '#ffdca8'], shape: 'hex', halo: 'none', overlay: 'grain', bg: '#0b0804' },
+    { id: 'pulse', name: '脉冲', pal: ['#ff5a6e', '#ffb3a8', '#ff2d55', '#ffd166'], shape: 'dot', halo: 'ripple', overlay: 'none', bg: '#0f0002' },
+    { id: 'firefly', name: '萤火', pal: ['#d6ff6b', '#a8ff5a', '#e8ff9e', '#ffe066'], shape: 'dot', halo: 'spark', overlay: 'bokeh', bg: '#030800' },
+    { id: 'xray', name: 'X 光', pal: ['#ffffff', '#b8d8ff', '#e0f0ff', '#fff6d8'], shape: 'cross', halo: 'none', overlay: 'vignette', bg: '#000206' },
+    { id: 'print', name: '报纸印刷', pal: ['#e8e4d8', '#cfcabb', '#f5f1e4', '#ffd9a0'], shape: 'dot', halo: 'none', overlay: 'halftone', bg: '#0c0b08' },
+  ];
+
+  // ============ 击中节点光效（30 种） ============
+  // 每到一个节点（遨游抵达 / 点击选中）就在那颗星上炸一下，dur 是这一炸活多久（毫秒）
+  const HIT_LIST = [
+    { id: 'ring', name: '光球脉冲', dur: 1500, hint: '一颗立体的光球先白热，再撑开散成冷雾（默认）' },
+    { id: 'sphere', name: '球形脉冲', dur: 1700, hint: '整颗星膨胀成一团有厚度的立体光球' },
+    { id: 'mitosis', name: '细胞分裂', dur: 2100, hint: '一个圆分成两个，再各自散开' },
+    { id: 'fission', name: '核裂变', dur: 1600, hint: '核心一闪，碎片四散' },
+    { id: 'nova', name: '新星爆发', dur: 1500, hint: '六道光芒同时刺出' },
+    { id: 'supernova', name: '超新星', dur: 2400, hint: '外壳炸开，火星留到最后' },
+    { id: 'shockwave', name: '冲击波', dur: 1400, hint: '两层压扁的光盘贴着视线压过去' },
+    { id: 'hexburst', name: '六边裂变', dur: 1800, hint: '一枚六棱晶体边转边撑开' },
+    { id: 'star4', name: '四芒星', dur: 1500, hint: '十字星芒拉长又收回' },
+    { id: 'cross', name: '十字闪光', dur: 1100, hint: '一道横向光刃切开节点' },
+    { id: 'ripple', name: '水波涟漪', dur: 2200, hint: '三团光球一浪接一浪往外推' },
+    { id: 'sonar', name: '声呐', dur: 2000, hint: '扇面扫描光绕着节点转开' },
+    { id: 'heartbeat', name: '心跳', dur: 1800, hint: '扑通两下，第二下更弱' },
+    { id: 'spark', name: '火花', dur: 1300, hint: '十几根短线同时炸开' },
+    { id: 'shatter', name: '碎片炸裂', dur: 1700, hint: '三角形碎片带着旋转飞出' },
+    { id: 'vortex', name: '漩涡', dur: 2000, hint: '三条螺旋臂卷出去' },
+    { id: 'blackhole', name: '黑洞', dur: 1900, hint: '光球向中心塌陷，碎光螺旋掉进去' },
+    { id: 'lightning', name: '闪电', dur: 1400, hint: '五道折线电弧闪一下' },
+    { id: 'prism', name: '棱镜', dur: 1600, hint: '红绿蓝三颗光球错位散开' },
+    { id: 'bubble', name: '气泡', dur: 2000, hint: '一颗肥皂泡胀大后破掉' },
+    { id: 'spiral', name: '螺旋星系', dur: 2300, hint: '光点沿螺旋线甩出' },
+    { id: 'beam', name: '光柱', dur: 1600, hint: '一道竖光冲天而起' },
+    { id: 'petal', name: '花瓣绽放', dur: 2100, hint: '六片花瓣旋转着张开' },
+    { id: 'grid', name: '网格展开', dur: 1600, hint: '网格从节点向外撑开' },
+    { id: 'rune', name: '符文阵', dur: 2300, hint: '八颗符文光球绕着节点转亮' },
+    { id: 'quake', name: '震荡', dur: 1500, hint: '碎光被震开，边缘一直在抖' },
+    { id: 'comet', name: '彗星掠过', dur: 1300, hint: '一道拖尾从星上斜穿出去' },
+    { id: 'web', name: '蛛网', dur: 1700, hint: '向附近的星拉出细线' },
+    { id: 'ember', name: '余烬', dur: 2400, hint: '火星慢慢往上飘' },
+    { id: 'echo', name: '回声', dur: 2400, hint: '三团残影一层层淡去' },
+  ];
+  const HIT_MAP = new Map(HIT_LIST.map((item) => [item.id, item]));
+  let hitFx = HIT_LIST[0];
+
+  let fx = null;
+  let showLines = true;
+  let fxPatterns = new Map();
+
+  const hex2rgb = (hex) => {
+    const h = String(hex).replace('#', '');
+    const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+    const v = parseInt(full, 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  };
+
+  /** 某个点（或某个 kind）当前该用什么颜色 */
+  function kindRGB(target) {
+    const key = typeof target === 'string' ? target : (target && target.diary ? 'diary' : (target && target.kind) || 'event');
+    return (fx && fx.colors[key]) || (KIND_COLOR[key] || DIARY_COLOR);
+  }
+
+  function applyFX(item) {
+    const colors = {
+      event: hex2rgb(item.pal[0]),
+      fact: hex2rgb(item.pal[1]),
+      conclusion: hex2rgb(item.pal[2]),
+      diary: hex2rgb(item.pal[3]),
+    };
+    fx = { ...item, colors };
+    fxPatterns = new Map();
+    const now = document.getElementById('fxNow');
+    if (now) now.textContent = item.name;
+    const legend = [['lgEvent', 'event'], ['lgFact', 'fact'], ['lgMain', 'conclusion'], ['lgDiary', 'diary']];
+    for (const [id, key] of legend) {
+      const el = document.getElementById(id);
+      if (el) el.style.background = `rgb(${colors[key].join(',')})`;
+    }
+    document.querySelectorAll('#fxGrid .chip').forEach((chip) => {
+      chip.classList.toggle('on', chip.dataset.fx === item.id);
+    });
+    // 击中面板的小圆点跟着整体色走，看面板就知道炸出来是什么颜色
+    document.querySelectorAll('#hitGrid .chip i').forEach((dot) => {
+      dot.style.background = `rgb(${colors.event.join(',')})`;
+      dot.style.boxShadow = `0 0 7px rgb(${colors.conclusion.join(',')})`;
+    });
+  }
+
+  /** 预渲染的 pattern（网格、扫描线这类）只做一次 */
+  function getPattern(key, w, h, paint) {
+    if (fxPatterns.has(key)) return fxPatterns.get(key);
+    const cv = document.createElement('canvas');
+    cv.width = w;
+    cv.height = h;
+    const c = cv.getContext('2d');
+    paint(c, w, h);
+    const pat = ctx.createPattern(cv, 'repeat');
+    fxPatterns.set(key, pat);
+    return pat;
+  }
+
+  // 点的形状：不同光效画出不同的小图元
+  function drawDotShape(x, y, r, shape) {
+    switch (shape) {
+      case 'square':
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        return;
+      case 'diamond':
+        ctx.beginPath();
+        ctx.moveTo(x, y - r * 1.35); ctx.lineTo(x + r * 1.1, y);
+        ctx.lineTo(x, y + r * 1.35); ctx.lineTo(x - r * 1.1, y);
+        ctx.closePath(); ctx.fill();
+        return;
+      case 'cross': {
+        const w = Math.max(0.7, r * 0.45);
+        ctx.fillRect(x - r * 1.25, y - w, r * 2.5, w * 2);
+        ctx.fillRect(x - w, y - r * 1.25, w * 2, r * 2.5);
+        return;
+      }
+      case 'ring':
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = Math.max(0.7, r * 0.5);
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.stroke();
+        return;
+      case 'hex':
+        ctx.beginPath();
+        for (let i = 0; i < 6; i += 1) {
+          const a = Math.PI / 6 + (i * Math.PI) / 3;
+          const px = x + Math.cos(a) * r * 1.2;
+          const py = y + Math.sin(a) * r * 1.2;
+          if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+        }
+        ctx.closePath(); ctx.fill();
+        return;
+      case 'star':
+        ctx.beginPath();
+        for (let i = 0; i < 8; i += 1) {
+          const a = (i * Math.PI) / 4 - Math.PI / 2;
+          const rad = i % 2 ? r * 0.42 : r * 1.55;
+          const px = x + Math.cos(a) * rad;
+          const py = y + Math.sin(a) * rad;
+          if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+        }
+        ctx.closePath(); ctx.fill();
+        return;
+      default:
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+    }
+  }
+
+  let scene = null;
+  let points = [];
+  let edges = [];
+  let focus = new Set();
+  const FOCAL = 1100;
+  // zoom 是「长焦倍数」：调的是焦距，不是把相机往星海里开，所以推多近都不会穿模
+  const CAM_DEFAULT = { yaw: 0.62, pitch: -0.26, dist: 1750, panX: 0, panY: 0, zoom: 1 };
+  let cam = { ...CAM_DEFAULT };
+  let lastPos = new Map();
+  let dragging = null;
+  let dragMoved = false;
+  let hovered = null;
+  let selected = null;
+  let onlyFocus = false;
+  let showLabels = true;
+  let lastFetch = 0;
+
+  // ---- 显隐 / 分组 / 遨游 状态 ----
+  let showMain = true;
+  let showTalk = true;
+  let showArtifacts = true;
+  let folderGroups = new Map();
+  const pulses = [];
+  const flight = {
+    mode: null, legs: [], orbit: null, i: 0, p: 0, speed: 1, last: 0,
+    yawBase: 0.62, pitchBase: -0.24,
+    paused: false,        // 暂停：时间冻住，可以停下来一站一站看
+    pausedAt: 0,
+    glide: null,          // 暂停中换站时的镜头滑行（世界坐标 pan 插值）
+    skipHit: false,       // 换站时已经砸过一次光效，恢复播放别再砸同一颗
+  };
+
+  function syncPauseBtn() {
+    const btn = document.getElementById('fStop');
+    if (!btn) return;
+    btn.textContent = flight.paused ? '继续' : '暂停';
+    btn.classList.toggle('paused', !!flight.paused);
+    btn.title = flight.paused
+      ? '继续遨游（空格）；←→ 上一站 / 下一站，↑↓ 上一颗 / 下一颗恒星'
+      : '暂停（空格）；暂停后可用 ←→ ↑↓ 换节点，Esc 退出遨游';
+  }
+
+  /** 暂停 / 继续：暂停时把镜头缓缓靠到当前这一站，像飞船停稳靠港 */
+  function setPaused(next) {
+    if (!flight.mode) return;
+    const want = !!next;
+    if (want === flight.paused) return;
+    flight.paused = want;
+    const now = performance.now();
+    if (want) {
+      const leg = flight.legs[flight.i];
+      const to = leg && panFor(leg.point);
+      flight.glide = to
+        ? { t0: now, dur: 480, fromX: cam.panX, fromY: cam.panY, toX: to.x, toY: to.y }
+        : null;
+      flight.pausedAt = now;
+    } else if (flight.orbit) {
+      // 环绕按绝对时间推进，暂停多久就把它的时间轴往后挪多久，不然一恢复就跳镜
+      flight.orbit.t0 += now - (flight.pausedAt || now);
+    }
+    syncPauseBtn();
+    syncHud();
+  }
+
+  function togglePause() {
+    if (!flight.mode) return;
+    setPaused(!flight.paused);
+  }
+
+  /** 暂停时落到第 index 站：镜头滑过去、光效砸一下、详情卡跟着换 */
+  function landOn(index) {
+    const leg = flight.legs[index];
+    if (!leg) return;
+    const to = panFor(leg.point);
+    flight.glide = to
+      ? { t0: performance.now(), dur: 420, fromX: cam.panX, fromY: cam.panY, toX: to.x, toY: to.y }
+      : null;
+    flight.i = index;
+    flight.p = 0.999;       // 挂在「已抵达」的位置；暂停中不会推进
+    flight.skipHit = true;  // 已经砸过这一颗，恢复播放时别重复
+    selected = leg.point.id;
+    showDetail(leg.point);
+    hitNode(leg.point, performance.now(), 0);
+    syncHud();
+  }
+
+  /** ← → ：上一站 / 下一站（暂停时才认） */
+  function stepLeg(dir) {
+    if (!flight.mode || !flight.paused || flight.mode === 'orbit') return false;
+    const next = flight.i + dir;
+    if (next < 0 || next >= flight.legs.length) return false;
+    landOn(next);
+    return true;
+  }
+
+  /** ↑ ↓ ：上一颗 / 下一颗恒星（对话主线）；恒星遨游整条航线都是恒星 */
+  function stepStar(dir) {
+    if (!flight.mode || !flight.paused) return false;
+    const legs = flight.legs;
+    for (let i = flight.i + dir; i >= 0 && i < legs.length; i += dir) {
+      if (legs[i].stage === 'main' || flight.mode === 'nebula') { landOn(i); return true; }
+    }
+    return false;
+  }
+  const FLIGHT_NAME = { planet: '遨游 · 行星', nebula: '遨游 · 恒星', orbit: '遨游 · 环绕' };
+
+  // 当前「亮着」的那一个恒星系：三种遨游共用同一套点亮效果
+  let stationConv = '';
+  let stationStar = null;
+  let stationSys = null;
+  let stationK = 0;
+
+  const hash = (str) => {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i += 1) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h >>> 0;
+  };
+  const rand = (str) => (hash(str) % 100000) / 100000;
+
+  function resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.floor(innerWidth * dpr);
+    canvas.height = Math.floor(innerHeight * dpr);
+    canvas.style.width = innerWidth + 'px';
+    canvas.style.height = innerHeight + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  // ---- 星云 / 恒星 / 行星 / 卫星：四级归属，自外向内一层层排 ----
+  // 分类 = 星云（一大团）→ 对话主线 = 恒星（星云中心点）→ 该主线的每场对话 = 行星（绕恒星）
+  // → 这场对话留下的产物 = 卫星（贴着它所属的那颗行星）
+  let cloudIndex = new Map();     // 星云名 → { key, cx, cy, cz, r, phase, rgb, count, stars, stray }
+  let systemIndex = new Map();    // conv → 恒星系统 { conv, cloud, star, planets, sats, rings, maxR }
+  let layoutRadius = 620;
+  let layoutScale = 1;
+
+  /** 星云雾色：分类名哈希到色相，低饱和，只当背景氛围 */
+  function cloudRGB(key) {
+    const h = hash(key) % 360;
+    const s = 0.68;
+    const l = 0.56;
+    const k = (n) => (n + h / 30) % 12;
+    const a = s * Math.min(l, 1 - l);
+    const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return [f(0), f(8), f(4)].map((v) => Math.round(v * 255));
+  }
+
+  /** 同类互斥：把一堆 { cx, cy, cz } 推到彼此不重叠（一次性，O(n² × iter)） */
+  function relax(items, minDist, iterations) {
+    for (let iter = 0; iter < iterations; iter += 1) {
+      let moved = 0;
+      for (let i = 0; i < items.length; i += 1) {
+        for (let j = i + 1; j < items.length; j += 1) {
+          const a = items[i];
+          const b = items[j];
+          let dx = b.cx - a.cx;
+          let dy = b.cy - a.cy;
+          let dz = b.cz - a.cz;
+          let d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+          const need = minDist(a, b);
+          if (d >= need || need <= 0) continue;
+          if (d < 0.5) {
+            // 完全重合：按名字散开，别原地除以零
+            dx = rand(`${a.conv || a.key}|${b.conv || b.key}x`) - 0.5;
+            dy = rand(`${a.conv || a.key}|${b.conv || b.key}y`) - 0.5;
+            dz = rand(`${a.conv || a.key}|${b.conv || b.key}z`) - 0.5;
+            d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+          }
+          const push = ((need - d) * 0.52) / d;
+          a.cx -= dx * push; a.cy -= dy * push; a.cz -= dz * push;
+          b.cx += dx * push; b.cy += dy * push; b.cz += dz * push;
+          moved += 1;
+        }
+      }
+      if (!moved) break;
+    }
+  }
+
+  function layout(list) {
+    // ---------- 1) 归位：先按「对话」建恒星系统，再往里塞行星与卫星 ----------
+    const clouds = new Map();
+    const cloudOf = (key) => {
+      let c = clouds.get(key);
+      if (!c) {
+        c = { key, systems: new Map(), stray: [], count: 0, stars: [], r: 26, cx: 0, cy: 0, cz: 0 };
+        clouds.set(key, c);
+      }
+      return c;
+    };
+    const tag = (point) => (point.diary ? '日记' : (point.cluster || (point.topic === 'misc' ? '日常琐事' : point.topic) || '杂项'));
+
+    const byConv = new Map();
+    for (const point of list) {
+      if (point.diary || point.kind !== 'conclusion') continue;
+      const key = point.conv || '';
+      const cloudKey = tag(point);
+      point.cloud = cloudKey;
+      if (!key) { cloudOf(cloudKey).stray.push(point); continue; }   // 没有会话归属的主线，当散点
+      let sys = byConv.get(key);
+      if (!sys) {
+        sys = { conv: key, cloud: cloudKey, star: null, planets: [], sats: [], rings: [], maxR: 14 };
+        byConv.set(key, sys);
+        cloudOf(cloudKey).systems.set(key, sys);
+      }
+      if (!sys.star) sys.star = point;
+      else cloudOf(cloudKey).stray.push(point);   // 异常数据：一场对话两条主线
+    }
+    for (const point of list) {
+      if (point.diary) {
+        point.cloud = '日记';
+        cloudOf('日记').stray.push(point);
+        continue;
+      }
+      if (point.kind === 'conclusion') continue;
+      const key = point.conv || '';
+      const sys = key ? byConv.get(key) : null;
+      if (sys) {
+        if (point.kind === 'event') sys.planets.push(point);
+        else if (point.kind === 'fact') sys.sats.push(point);
+        else cloudOf(sys.cloud).stray.push(point);
+        point.cloud = sys.cloud;
+      } else {
+        const cloudKey = tag(point);
+        cloudOf(cloudKey).stray.push(point);
+        point.cloud = cloudKey;
+      }
+    }
+
+    // ---------- 2) 恒星系统内部：行星一圈圈绕着恒星，产物贴在行星旁边 ----------
+    for (const sys of byConv.values()) {
+      sys.planets.sort((a, b) => a.t - b.t);
+      sys.sats.sort((a, b) => a.t - b.t);
+      const n = sys.planets.length;
+      const rings = [];
+      sys.spin = rand(`${sys.conv}spin`) * Math.PI * 2;
+      sys.tiltDir = rand(`${sys.conv}tiltdir`) < 0.5 ? -1 : 1;
+      if (n) {
+        // 一轮对话里说过的话越多，环绕的圈数越多；每圈最多二十来颗，不至于糊成一条
+        const perRing = Math.min(28, Math.max(6, Math.ceil(Math.sqrt(n) * 2.5)));
+        const ringCount = Math.ceil(n / perRing);
+        for (let k = 0; k < ringCount; k += 1) {
+          const count = Math.min(perRing, n - k * perRing);
+          const r = 17 + k * 11;
+          const seed = `${sys.conv}|${k}`;
+          const spin = sys.spin + k * 0.1;
+          const tilt = sys.tiltDir * (0.15 + rand(`${seed}tilt`) * 0.26 + k * 0.02);
+          const phase = rand(`${seed}phase`) * Math.PI * 2;
+          const ct = Math.cos(tilt);
+          const st = Math.sin(tilt);
+          const ux = Math.cos(spin);
+          const uz = Math.sin(spin);
+          const vx = -Math.sin(spin) * ct;
+          const vy = st;
+          const vz = Math.cos(spin) * ct;
+          const ring = { r, points: [] };
+          for (let j = 0; j < count; j += 1) {
+            const point = sys.planets[k * perRing + j];
+            const a = phase + (j / count) * Math.PI * 2 + (rand(`${point.id}a`) - 0.5) * 0.1;
+            const ca = Math.cos(a) * r;
+            const sa = Math.sin(a) * r;
+            point.ring = k;
+            point.lx = ux * ca + vx * sa;
+            point.ly = vy * sa + (rand(`${point.id}y`) - 0.5) * 2.4;
+            point.lz = uz * ca + vz * sa;
+            ring.points.push(point);
+          }
+          rings.push(ring);
+        }
+      }
+      sys.rings = rings;
+
+      // 卫星：按时间挂到最近的那颗行星上（这场对话没有对话点就绕着恒星）
+      const hosts = new Map();
+      let pi = 0;
+      for (const sat of sys.sats) {
+        if (n) {
+          while (pi + 1 < n && Math.abs(sys.planets[pi + 1].t - sat.t) <= Math.abs(sys.planets[pi].t - sat.t)) pi += 1;
+        }
+        const host = n ? sys.planets[pi] : sys.star;
+        sat.hostId = host ? host.id : '';
+        const bucket = hosts.get(host) || [];
+        bucket.push(sat);
+        hosts.set(host, bucket);
+      }
+      let satReach = 0;
+      for (const [host, bucket] of hosts) {
+        const base = n ? 5 : 12;
+        const grow = Math.min(10, 1.5 + bucket.length * 0.7);
+        bucket.forEach((sat, j) => {
+          // 黄金角铺开，一串产物不会叠成一坨
+          const a = 2.39996 * j + rand(`${sat.id}sa`) * 0.7;
+          const rr = base + (bucket.length > 1 ? (j / bucket.length) * grow : 0) + rand(`${sat.id}sr`) * 1.5;
+          sat.ox = Math.cos(a) * rr;
+          sat.oy = Math.sin(a) * rr * 0.66;
+          sat.oz = Math.sin(a * 1.7) * rr * 0.62;
+          satReach = Math.max(satReach, rr);
+        });
+        if (!host) continue;
+      }
+      sys.maxR = (rings.length ? rings[rings.length - 1].r : 10) + Math.max(10, satReach) + 6;
+    }
+
+    // ---------- 3) 星云内部：把恒星系统摆开，别让两个行星系互相穿过去 ----------
+    for (const cloud of clouds.values()) {
+      const stars = [...cloud.systems.values()].filter((s) => s.star);
+      cloud.stars = stars;
+      const N = stars.length;
+      if (!N) {
+        cloud.r = Math.max(26, 30 * Math.cbrt(Math.max(1, cloud.stray.length)));
+        continue;
+      }
+      const maxSys = stars.reduce((m, s) => Math.max(m, s.maxR), 14);
+      const rEst = 44 * Math.cbrt(N) + maxSys * 0.9;
+      stars.forEach((s, i) => {
+        const y = N === 1 ? 0 : 1 - (i / (N - 1)) * 2;
+        const ring = Math.sqrt(Math.max(0, 1 - y * y));
+        const phi = i * 2.39996 + rand(`${cloud.key}phi`) * 6.28;
+        const rr = rEst * Math.cbrt((i + 0.5) / N) * 0.92;
+        s.cx = Math.cos(phi) * ring * rr;
+        s.cy = y * rr * 0.78;
+        s.cz = Math.sin(phi) * ring * rr;
+        s.phase = rand(`${s.conv}ph`) * Math.PI * 2;
+      });
+      const needStar = (a, b) => a.maxR + b.maxR + 42;
+      relax(stars, needStar, 40);
+      for (let round = 0; round < 10; round += 1) {
+        for (const s of stars) { s.cx *= 0.986; s.cy *= 0.986; s.cz *= 0.986; }
+        relax(stars, needStar, 5);
+      }
+      let R = 20;
+      for (const s of stars) R = Math.max(R, Math.hypot(s.cx, s.cy, s.cz) + s.maxR * 0.95);
+      cloud.r = R;
+    }
+
+    // ---------- 4) 星云之间：按体量在三维里散开，留出呼吸的间隙 ----------
+    const cloudList = [...clouds.values()];
+    const R0 = 280 + 24 * cloudList.length;
+    cloudList.forEach((c, i) => {
+      const N = cloudList.length;
+      const y = N === 1 ? 0 : 1 - (i / (N - 1)) * 2;
+      const ring = Math.sqrt(Math.max(0, 1 - y * y));
+      const phi = i * 2.39996 + rand(`${c.key}cphi`) * 4.2;
+      const rr = R0 * (0.5 + 0.5 * Math.cbrt((i + 0.4) / N));
+      c.cx = Math.cos(phi) * ring * rr;
+      c.cy = y * rr * 0.76;
+      c.cz = Math.sin(phi) * ring * rr;
+    });
+    const needCloud = (a, b) => a.r + b.r + 76;
+    relax(cloudList, needCloud, 50);
+    for (let round = 0; round < 14; round += 1) {
+      for (const c of cloudList) { c.cx *= 0.984; c.cy *= 0.984; c.cz *= 0.984; }
+      relax(cloudList, needCloud, 5);
+    }
+
+    // ---------- 5) 落到世界坐标 ----------
+    for (const cloud of clouds.values()) {
+      for (const sys of cloud.systems.values()) {
+        if (!sys.star) continue;
+        const sx = cloud.cx + sys.cx;
+        const sy = cloud.cy + sys.cy;
+        const sz = cloud.cz + sys.cz;
+        sys.star.x = sx; sys.star.y = sy; sys.star.z = sz;
+        sys.star.ring = -1;
+        for (const point of sys.planets) {
+          point.x = sx + point.lx; point.y = sy + point.ly; point.z = sz + point.lz;
+        }
+        for (const point of sys.sats) {
+          const host = (point.hostId && sys.star.id === point.hostId)
+            ? sys.star
+            : (sys.planets.find((q) => q.id === point.hostId) || sys.star);
+          point.x = host.x + point.ox; point.y = host.y + point.oy; point.z = host.z + point.oz;
+        }
+      }
+      // 散点：日记、没归属的零散记忆，在星云里按球壳均匀铺开
+      const stray = cloud.stray;
+      const M = stray.length;
+      stray.forEach((point, i) => {
+        const y = M === 1 ? 0 : 1 - (i / (M - 1)) * 2;
+        const ring = Math.sqrt(Math.max(0, 1 - y * y));
+        const phi = i * 2.39996;
+        const rr = cloud.r * 0.86 * Math.cbrt((i + 0.5) / Math.max(1, M));
+        point.x = cloud.cx + Math.cos(phi) * ring * rr;
+        point.y = cloud.cy + y * rr * 0.7;
+        point.z = cloud.cz + Math.sin(phi) * ring * rr;
+        point.ring = -1;
+      });
+      cloud.count = cloud.stray.length;
+      for (const s of cloud.systems.values()) cloud.count += (s.star ? 1 : 0) + s.planets.length + s.sats.length;
+    }
+
+    // ---------- 6) 尺度自适应：整片海变大时，点也跟着长，默认机位往后撤 ----------
+    const radii = list.map((point) => Math.hypot(point.x, point.y, point.z)).sort((a, b) => a - b);
+    const maxR = radii.length ? radii[radii.length - 1] : 0;
+    const p80 = radii.length ? radii[Math.floor(radii.length * 0.8)] : 620;
+    layoutRadius = Math.max(220, maxR);
+    layoutScale = Math.max(1, Math.min(2.4, layoutRadius / 620));
+    const bump = 1 + (layoutScale - 1) * 0.9;
+    for (const point of list) {
+      point.phase = rand(`${point.id}p`) * Math.PI * 2;
+      point.radius = (1.1 + Math.min(2.4, Number(point.weight || 1) * 0.55)) * bump;
+      if (point.diary) point.radius *= 1.1;
+      else if (point.kind === 'conclusion') point.radius *= 1.95;   // 恒星：一眼就是这团的中心
+      else if (point.kind === 'fact') point.radius *= 0.62;        // 卫星：明显小一圈，别抢行星
+    }
+    CAM_DEFAULT.dist = Math.round(2.3 * p80 + 240);
+
+    cloudIndex = new Map();
+    for (const cloud of clouds.values()) {
+      cloud.phase = rand(`${cloud.key}phase`) * Math.PI * 2;
+      cloud.rgb = cloudRGB(cloud.key);
+      cloudIndex.set(cloud.key, cloud);
+    }
+    systemIndex = byConv;
+
+    // 给调试/截图脚本留个只读窗口（不影响运行）
+    window.__sea = {
+      get cam() { return cam; },
+      get points() { return points; },
+      get clouds() { return cloudIndex; },
+      get systems() { return systemIndex; },
+      get radius() { return layoutRadius; },
+      get flight() { return flight; },
+      get station() { return { conv: stationConv, star: stationStar, k: stationK }; },
+      startFlight,
+      stopFlight,
+      /** 截图/调试用：在画面中心最近的星上，按指定进度停一帧击中光效 */
+      demoHit(styleId, fixedK = 0.3) {
+        const style = HIT_MAP.get(styleId) || HIT_LIST[0];
+        const cx = innerWidth / 2;
+        const cy = innerHeight / 2;
+        let best = null;
+        let bestD = Infinity;
+        for (const pass of [0, 1]) {
+          for (const point of points) {
+            if (pass === 0 && window.__demoKind !== 'any' && point.kind !== 'fact') continue;   // 默认挑不起眼的小星，光效看得更清
+            const p = lastPos.get(point.id);
+            if (!p) continue;
+            const d = Math.hypot(p.x - cx, p.y - cy);
+            if (d < bestD) { bestD = d; best = point; }
+          }
+          if (best) break;
+        }
+        if (!best) return null;
+        hitFx = style;
+        pulses.length = 0;
+        pulses.push({ point: best, t0: performance.now(), kind: best.kind || 'event', hit: style.id, dur: style.dur, hold: true, fixedK });
+        const sp = lastPos.get(best.id) || { x: cx, y: cy };
+        window.__demo = { id: best.id, x: sp.x, y: sp.y, f: sp.f };
+        return window.__demo;
+      },
+      clearHit() { pulses.length = 0; },
+    };
+  }
+
+  function rebuildFolders() {
+    folderGroups = new Map();
+    for (const point of points) {
+      if (point.kind !== 'fact' || !point.folder) continue;
+      const list = folderGroups.get(point.folder) || [];
+      list.push(point);
+      folderGroups.set(point.folder, list);
+    }
+  }
+
+  function ingest(data) {
+    const first = !points.length;
+    scene = data;
+    points = (data.points || []).map((p) => ({ ...p }));
+    layout(points);
+    if (first) cam = { ...CAM_DEFAULT };   // 布局变了，机位跟着整片海重新定
+    rebuildFolders();
+    focus = new Set(data.focusIds || []);
+    const byId = new Map(points.map((p) => [p.id, p]));
+    edges = (data.edges || []).filter((e) => byId.has(e.a) && byId.has(e.b));
+    const s = data.stats || {};
+    const span = s.span ? Math.max(1, Math.round((s.span.to - s.span.from) / 86400000)) : 0;
+    elStats.innerHTML = [
+      `点 <b>${s.total || 0}</b>`, `线 <b>${s.edges || edges.length}</b>`,
+      `跨度 <b>${span}</b> 天`, `焦点 <b>${s.focusCount || 0}</b>`,
+    ].join('<span style="color:#2a3245"> | </span>');
+  }
+
+  async function load(rebuild) {
+    try {
+      if (rebuild) await fetch('/api/rebuild', { method: 'POST' });
+      const res = await fetch('/api/scene');
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '接口返回失败');
+      ingest(data);
+      lastFetch = Date.now();
+      elError.style.display = 'none';
+    } catch (error) {
+      elError.textContent = `读不到场景：${error.message}（请确认服务已在运行）`;
+      elError.style.display = 'grid';
+    }
+  }
+
+  function visiblePoints() {
+    const list = points.filter((point) => {
+      if (point.diary) return true;
+      if (point.kind === 'conclusion') return showMain;
+      if (point.kind === 'fact') return showArtifacts;
+      if (point.kind === 'event') return showTalk;
+      return true;
+    });
+    if (onlyFocus && focus.size) return list.filter((p) => focus.has(p.id) || true);
+    return list;
+  }
+
+  // 三维投影：先绕 Y 轴转（yaw）、再绕 X 轴转（pitch），最后透视除法。
+  function project(point, t) {
+    const drift = (onlyFocus || flight.mode) ? 0 : 1;
+    const wx = point.x + cam.panX + Math.sin(t / 3200 + point.phase) * 3.2 * drift;
+    const wy = point.y + cam.panY + Math.cos(t / 4100 + point.phase) * 2.4 * drift;
+    const wz = point.z + Math.sin(t / 2700 + point.phase * 1.3) * 3.2 * drift;
+    const cy = Math.cos(cam.yaw);
+    const sy = Math.sin(cam.yaw);
+    const cp = Math.cos(cam.pitch);
+    const sp = Math.sin(cam.pitch);
+    const x1 = wx * cy - wz * sy;
+    const z1 = wx * sy + wz * cy;
+    const y1 = wy * cp - z1 * sp;
+    const z2 = wy * sp + z1 * cp;
+    const depth = cam.dist + z2;
+    const f = (FOCAL * cam.zoom) / Math.max(140, depth);
+    return {
+      x: innerWidth / 2 + x1 * f,
+      y: innerHeight / 2 + y1 * f,
+      f,
+      depth,
+    };
+  }
+
+  /** 等效视距：焦距越长，相当于贴得越近（用来判断「该不该画星芒 / 标多少字」） */
+  const effDist = () => cam.dist / Math.max(0.2, cam.zoom);
+
+  function frame(t) {
+    if (flight.mode) updateFlight(t);
+    else {
+      updateFocusFly(t);
+      // 环绕的长焦在退出后慢慢收回来，不硬跳回 1×
+      if (Math.abs(cam.zoom - 1) > 0.004) cam.zoom += (1 - cam.zoom) * 0.14;
+      else cam.zoom = 1;
+    }
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    if (fx.bg) {
+      ctx.fillStyle = fx.bg;
+      ctx.fillRect(0, 0, innerWidth, innerHeight);
+    }
+    // 背景星尘
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    for (let i = 0; i < 140; i += 1) {
+      const x = (hash('bg' + i) % 1000) / 1000 * innerWidth;
+      const y = (hash('bgy' + i) % 1000) / 1000 * innerHeight;
+      const a = 0.05 + ((Math.sin(t / 2600 + i) + 1) / 2) * 0.12;
+      ctx.fillStyle = `rgba(150,180,255,${a})`;
+      ctx.fillRect(x, y, 1, 1);
+    }
+    ctx.restore();
+
+    const spotK = spotAlpha(t);
+    const list = visiblePoints();
+    const pos = new Map();
+    for (const point of list) pos.set(point.id, project(point, t));
+    lastPos = pos;
+    resolveStation(pos);
+    const convOf = new Map(list.map((p) => [p.id, p.conv || '']));
+    const cloudOf = new Map(list.map((p) => [p.id, p.cloud || '']));
+    const activeConv = stationConv;
+    drawCloudFog(pos, t);
+    drawNebulaGlow(pos, t);
+    drawStationGlow(pos, t);
+    drawFXHalo(pos, t, list);
+
+    // 远 → 近 排序，后画的压住先画的，才有纵深遮挡感
+    // 恒星最后画：不管前后，它都得压在自己那圈行星上面，一眼能认出这团的中心
+    const isStar = (p) => p.kind === 'conclusion' && !p.diary;
+    const order = list.slice().sort((a, b) => {
+      const sa = isStar(a) ? 1 : 0;
+      const sb = isStar(b) ? 1 : 0;
+      if (sa !== sb) return sa - sb;
+      return pos.get(b.id).depth - pos.get(a.id).depth;
+    });
+    const idx = new Set(list.map((p) => p.id));
+
+    // 线
+    ctx.lineWidth = 1;
+    const edgeRGB = fx.colors.event.join(',');
+    if (showLines) for (const edge of edges) {
+      if (!idx.has(edge.a) || !idx.has(edge.b)) continue;
+      if (onlyFocus && !(focus.has(edge.a) && focus.has(edge.b))) continue;
+      const a = pos.get(edge.a);
+      const b = pos.get(edge.b);
+      // 两端都跑到同一侧画框外，就别描这条线了
+      if ((a.x < -300 && b.x < -300) || (a.x > innerWidth + 300 && b.x > innerWidth + 300)) continue;
+      if ((a.y < -300 && b.y < -300) || (a.y > innerHeight + 300 && b.y > innerHeight + 300)) continue;
+      // 长焦近景：两端都在画框外的「穿场线」也省掉，近看本来就不该是一张乱网
+      if (cam.zoom > 1.6) {
+        const off = (q) => q.x < -110 || q.x > innerWidth + 110 || q.y < -110 || q.y > innerHeight + 110;
+        if (off(a) && off(b)) continue;
+      }
+      const near = (a.f + b.f) * 0.5;
+      let alpha = Math.min(0.5, (0.03 + edge.score * 0.18) * near * 1.7);
+      // 跨星云的线压淡：不然整片海像一张乱网，看不清「哪几团是一伙的」
+      if (cloudOf.get(edge.a) !== cloudOf.get(edge.b)) alpha *= 0.09;
+      if (activeConv) {
+        // 这一系的线挑亮，其余的按点亮强度压下去（行星遨游压到 0.1，环绕随焦距渐变）
+        const inner = convOf.get(edge.a) === activeConv || convOf.get(edge.b) === activeConv;
+        const fade = (flight.mode === 'orbit' ? 0.5 : 0.9) * stationK;
+        alpha = inner ? Math.min(0.62, alpha * (1 + 0.95 * stationK)) : alpha * (1 - fade);
+      }
+      ctx.strokeStyle = edge.kind === 'topic'
+        ? `rgba(${edgeRGB},${alpha})`
+        : `rgba(190,205,235,${alpha * 0.78})`;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+
+    // 遨游轨迹 + 产物文件夹的圈 + 行星轨道
+    drawTrail(pos, t);
+    drawFolderRings(pos, t);
+    drawSystemOrbits(pos, t);
+
+    // 星云名：抬到云的上沿，屏幕上互相避让，别让两团的名字叠在一起
+    ctx.textAlign = 'center';
+    ctx.font = '600 13px system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+    const nebulaLabels = [];
+    for (const cloud of cloudIndex.values()) {
+      if (!cloud.count) continue;
+      const cp = project({ x: cloud.cx, y: cloud.cy, z: cloud.cz, phase: cloud.phase }, t);
+      if (cp.f < 0.3) continue;
+      if (cp.x < -90 || cp.x > innerWidth + 90 || cp.y < -80 || cp.y > innerHeight + 80) continue;
+      nebulaLabels.push({
+        cloud, cp, x: cp.x,
+        y: cp.y - Math.max(18, cloud.r * cp.f * 0.78),
+        w: ctx.measureText(cloud.key).width,
+        sub: `星体 · ${cloud.count}`,
+      });
+    }
+    nebulaLabels.sort((a, b) => a.y - b.y);
+    const labelBoxes = [];
+    for (const lb of nebulaLabels) {
+      let y = lb.y;
+      for (let guard = 0; guard < 8; guard += 1) {
+        const clash = labelBoxes.some((q) => Math.abs(q.x - lb.x) < (q.w + lb.w) / 2 + 12 && Math.abs(q.y - y) < 34);
+        if (!clash) break;
+        y -= 34;
+      }
+      labelBoxes.push({ x: lb.x, y, w: lb.w });
+      const [r, g, b] = lb.cloud.rgb;
+      ctx.globalAlpha = (onlyFocus ? 0.1 : 0.66) * Math.min(1, lb.cp.f * 1.4) * (flight.mode === 'planet' ? 0.3 : 1);
+      ctx.lineWidth = 3.2;
+      ctx.strokeStyle = 'rgba(4,7,14,.82)';
+      ctx.strokeText(lb.cloud.key, lb.x, y);
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillText(lb.cloud.key, lb.x, y);
+      ctx.globalAlpha *= 0.6;
+      ctx.font = '11px system-ui, sans-serif';
+      ctx.strokeText(lb.sub, lb.x, y + 15);
+      ctx.fillStyle = '#a8bada';
+      ctx.fillText(lb.sub, lb.x, y + 15);
+      ctx.font = '600 13px system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+    }
+    ctx.globalAlpha = 1;
+    ctx.textAlign = 'left';
+
+    // 点：远小近大、远淡近亮
+    const activeFolder = flight.mode ? '' : activeFolderName();
+    // 遨游时锁定当前这个恒星系：同属一次对话的节点亮着，其余退到背景
+    const flightConv = stationConv;
+    const flightDim = flight.mode === 'planet' ? 0.07
+      : flight.mode === 'nebula' ? 0.26
+        : 1 - 0.4 * stationK;
+    const pad = 120;
+    for (const point of order) {
+      const p = pos.get(point.id);
+      // 长焦推近时绝大多数点都在框外，直接跳过，别让 canvas 去画看不见的东西
+      if (p.x < -pad || p.x > innerWidth + pad || p.y < -pad || p.y > innerHeight + pad) continue;
+      const isFocus = focus.has(point.id);
+      const isSel = selected === point.id;
+      const isHover = hovered === point.id;
+      let [r, g, b] = kindRGB(point);
+      const star = isStar(point);
+      // 恒星往白里提一档：满屏蓝紫点里，只有它像一颗真的亮星
+      if (star) {
+        r = Math.round(r + (255 - r) * 0.26);
+        g = Math.round(g + (255 - g) * 0.26);
+        b = Math.round(b + (255 - b) * 0.26);
+      }
+      const dim = onlyFocus && !isFocus;
+      const base = Math.max(0.8, Math.min(11.5, point.radius * (isFocus ? 1.9 : 1) * p.f * 1.95));
+      ctx.globalAlpha = dim ? 0.1 : Math.min(1, 0.34 + p.f * 1.05);
+      // 正在看某个文件夹时，其它点压暗，高亮才读得出来
+      if (activeFolder && point.folder !== activeFolder) ctx.globalAlpha *= 0.24;
+      if (flightConv && point.conv !== flightConv) ctx.globalAlpha *= flightDim;
+      if (spotK > 0 && spot && point.id !== spot.point.id) ctx.globalAlpha *= 1 - 0.62 * spotK;
+
+      if (isFocus || isHover || isSel) {
+        const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, base * 7);
+        glow.addColorStop(0, `rgba(${r},${g},${b},${isSel ? (flight.mode ? 0.32 : 0.55) : 0.35})`);
+        glow.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, base * 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = `rgba(${r},${g},${b},${0.5 + 0.3 * Math.sin(t / 600)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, base * 3.2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = `rgba(${r},${g},${b},${isFocus ? 1 : 0.85})`;
+      drawDotShape(p.x, p.y, Math.max(0.8, base), fx.shape);
+
+      // 恒星加一横一竖的星芒，远景也能一眼挑出来
+      if (star && effDist() < layoutRadius * 1.45) {   // 远景不画星芒，不然满屏十字；拉近才亮出来
+        const keep = ctx.globalAlpha;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.min(1, keep * 0.5);
+        ctx.strokeStyle = 'rgba(235,244,255,.9)';
+        ctx.lineWidth = 0.8;
+        const ray = Math.max(3, base * 2.1);
+        ctx.beginPath();
+        ctx.moveTo(p.x - ray, p.y);
+        ctx.lineTo(p.x + ray, p.y);
+        ctx.moveTo(p.x, p.y - ray);
+        ctx.lineTo(p.x, p.y + ray);
+        ctx.stroke();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = keep;
+      }
+    }
+    ctx.globalAlpha = 1;
+    drawPulses(pos, t);
+    drawOrbitRing(pos, t);
+
+    drawSpotlight(pos, t, spotK);
+
+    // 每个点旁边标一句它是什么
+    drawPointLabels(list, pos, t);
+
+    // 悬停文字
+    if (hovered) {
+      const point = list.find((p) => p.id === hovered);
+      if (point) {
+        const p = pos.get(point.id);
+        const label = point.text.length > 24 ? point.text.slice(0, 24) + '…' : point.text;
+        ctx.font = '12px "Microsoft YaHei", sans-serif';
+        const width = ctx.measureText(label).width + 14;
+        ctx.fillStyle = 'rgba(8,11,20,.88)';
+        ctx.strokeStyle = 'rgba(120,160,255,.28)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(p.x + 10, p.y - 22, width, 22, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#dfe8ff';
+        ctx.fillText(label, p.x + 17, p.y - 7);
+      }
+    }
+
+    drawFXOverlay(t);
+
+    if (!flight.mode && Date.now() - lastFetch > 60000) load(false);
+    requestAnimationFrame(frame);
+  }
+
+  /** 搜索定位的那颗星：转动的双弧 + 四角刻度 + 顶上一句它是什么 */
+  function spotAlpha(t) {
+    if (!spot) return 0;
+    const age = t - spot.t0;
+    if (age > SPOT_MS) { spot = null; return 0; }
+    return Math.max(0, Math.min(1, age / 240, (SPOT_MS - age) / 800));
+  }
+
+  function drawSpotlight(pos, t, k) {
+    if (!spot || k <= 0) return;
+    const p = pos.get(spot.point.id);
+    if (!p) return;
+    const point = spot.point;
+    const [r, g, b] = kindRGB(point);
+    const rad = Math.max(18, 30 * p.f + 12);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    // 双弧反向转，像在扫描
+    ctx.globalAlpha = 0.8 * k;
+    ctx.strokeStyle = `rgba(${r},${g},${b},1)`;
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 2; i += 1) {
+      const a0 = (t / 850) * (i ? -1 : 1) + i * 1.7;
+      for (const off of [0, Math.PI]) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rad, a0 + off, a0 + off + 1.15);
+        ctx.stroke();
+      }
+    }
+
+    // 外面不再是呼吸的线圈，而是一层往外散开的光：中心透、边缘更淡，收进星海
+    const halo = ctx.createRadialGradient(p.x, p.y, rad * 0.9, p.x, p.y, rad * 2.4);
+    const breathe = 0.16 + 0.07 * Math.sin(t / 380);
+    halo.addColorStop(0, `rgba(${r},${g},${b},${breathe * 0.5 * k})`);
+    halo.addColorStop(0.42, `rgba(${r},${g},${b},${breathe * 0.28 * k})`);
+    halo.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, rad * 2.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 四角刻度
+    ctx.globalAlpha = 0.55 * k;
+    ctx.lineWidth = 1.2;
+    const tick = Math.max(5, rad * 0.34);
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      const cx = p.x + sx * rad * 1.35;
+      const cy = p.y + sy * rad * 1.35;
+      ctx.beginPath();
+      ctx.moveTo(cx - sx * tick, cy); ctx.lineTo(cx, cy);
+      ctx.lineTo(cx, cy - sy * tick);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 顶上一句话：选了哪颗，一眼看到
+    const label = point.text.length > 22 ? `${point.text.slice(0, 22)}…` : point.text;
+    ctx.save();
+    ctx.font = '600 12px "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    const w = Math.min(innerWidth - 40, ctx.measureText(label).width + 20);
+    const ly = p.y - rad - 20;
+    ctx.globalAlpha = k;
+    ctx.fillStyle = 'rgba(8, 11, 20, .9)';
+    ctx.strokeStyle = `rgba(${r},${g},${b},.55)`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(p.x - w / 2, ly - 15, w, 22, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#eaf1ff';
+    ctx.fillText(label, p.x, ly);
+    ctx.textAlign = 'left';
+    ctx.restore();
+  }
+
+  // 每个点旁边标一句它是什么：按权重挑、按屏幕格子避让，缩放越大标得越多。
+  function drawPointLabels(list, pos, t) {
+    if (!showLabels) return;
+    // 飞行中只标当前这一站，其余让位给画面
+    if (flight.mode) {
+      const leg = flight.legs[flight.i];
+      const p = leg && pos.get(leg.point.id);
+      if (!p) return;
+      const label = leg.point.text.length > 26 ? `${leg.point.text.slice(0, 26)}…` : leg.point.text;
+      ctx.font = '600 12px "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(230,240,255,.95)';
+      ctx.fillText(label, p.x, p.y + 34);
+      ctx.textAlign = 'left';
+      return;
+    }
+    const budget = Math.max(24, Math.min(cam.zoom > 1.6 ? 120 : 280,
+      Math.round(72 * (CAM_DEFAULT.dist / effDist()))));
+    const rank = (p) => (focus.has(p.id) ? 4 : 0) + (p.id === selected ? 4 : 0) + (p.id === hovered ? 4 : 0) + (Number(p.weight) || 0);
+    const candidates = list
+      .filter((point) => {
+        if (!point.text || point.text.length < 2) return false;
+        const p = pos.get(point.id);
+        if (!p || p.f < 0.55) return false;   // 太远的点不标，留给近景
+        if (onlyFocus && focus.size) return focus.has(point.id) || point.id === hovered || point.id === selected;
+        return true;
+      })
+      .sort((a, b) => rank(b) - rank(a))
+      .slice(0, budget);
+
+    const occupied = new Set();
+    ctx.font = '11px system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'left';
+    for (const point of candidates) {
+      const p = pos.get(point.id);
+      if (!p) continue;
+      const label = point.text.length > 14 ? `${point.text.slice(0, 14)}…` : point.text;
+      const w = ctx.measureText(label).width;
+      const x = Math.round(p.x + 7);
+      const y = Math.round(p.y - 5);
+      if (x + w > innerWidth - 4 || x < -2) continue;
+      const cell = `${Math.floor(x / 104)}:${Math.floor(y / 14)}`;
+      if (occupied.has(cell)) continue;
+      occupied.add(cell);
+      const hot = point.id === hovered || point.id === selected || focus.has(point.id);
+      ctx.globalAlpha = hot ? 0.95 : 0.42;
+      ctx.fillStyle = hot ? '#e6efff' : '#93a3c4';
+      ctx.fillText(label, x, y);
+      if (hot) {
+        ctx.globalAlpha = 0.4;
+        ctx.fillStyle = '#78aaff';
+        ctx.fillRect(x - 3, y - 9, 1.2, 11);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ============ 遨游：镜头在节点之间飞 ============
+  const easeInOut = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+
+  function sampleEvenly(list, n) {
+    if (list.length <= n) return list.slice();
+    const step = list.length / n;
+    const out = [];
+    for (let i = 0; i < n; i += 1) out.push(list[Math.floor(i * step)]);
+    return out;
+  }
+
+  // ---- 遨游站序：顺序（时间正序）/ 倒序（先看最近的）/ 随机（每次重新洗）----
+  const ORDER_LABEL = { seq: '顺序', rev: '倒序', rand: '随机' };
+  let flightOrder = (() => {
+    try {
+      const saved = localStorage.getItem('sea.flightOrder');
+      if (saved === 'seq' || saved === 'rev' || saved === 'rand') return saved;
+    } catch {}
+    return 'seq';
+  })();
+
+  function shuffleList(list) {
+    const out = list.slice();
+    for (let i = out.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+
+  /** 先按时间均匀取样（保证整片海都覆盖到），再按站序重排，所以随机也不会只在一片地方打转 */
+  function orderList(list, mode) {
+    if (mode === 'rev') return list.slice().reverse();
+    if (mode === 'rand') return shuffleList(list);
+    return list.slice();
+  }
+
+  /** 把世界坐标里的某点放到画面正中所需的 pan（投影里 pan 是加在世界坐标上的）。 */
+  function panFor(target) {
+    const cy = Math.cos(cam.yaw);
+    const sy = Math.sin(cam.yaw);
+    const cp = Math.cos(cam.pitch);
+    const sp = Math.sin(cam.pitch);
+    if (Math.abs(cy) < 0.22 || Math.abs(cp) < 0.22) return null;
+    return { x: (target.z * sy) / cy - target.x, y: (target.z * sp) / (cy * cp) - target.y };
+  }
+
+  function lookAt(target) {
+    const to = panFor(target);
+    if (!to) return;
+    cam.panX = to.x;
+    cam.panY = to.y;
+  }
+
+  // 搜索定位：镜头平滑推过去，不要瞬移
+  let focusFly = null;
+  let spot = null;   // { point, t0 } 定位高亮，2.6 秒后自己退场
+  const SPOT_MS = 2600;
+  function gotoPoint(point) {
+    if (!point) return;
+    if (flight.mode) stopFlight();
+    // 被显隐开关藏起来的组，搜到了就自动放出来
+    let need = false;
+    if (point.kind === 'conclusion' && !showMain) { showMain = true; need = true; }
+    if (point.kind === 'event' && !showTalk) { showTalk = true; need = true; }
+    if (point.kind === 'fact' && !showArtifacts) { showArtifacts = true; need = true; }
+    if (need) syncShowButtons();
+    selected = point.id;
+    showDetail(point);
+    const to = panFor(point);
+    if (to) {
+      focusFly = {
+        t0: performance.now(), dur: 900,
+        fromX: cam.panX, fromY: cam.panY, toX: to.x, toY: to.y,
+        fromD: cam.dist, toD: Math.max(220, Math.min(cam.dist, 360 * layoutScale)),
+      };
+    }
+    spot = { point, t0: performance.now() };   // 套一圈定位，免得飞过去也找不到是哪颗
+    hitNode(point, performance.now(), 720);
+  }
+
+  function updateFocusFly(now) {
+    if (!focusFly) return;
+    const k = clamp01((now - focusFly.t0) / focusFly.dur);
+    const e = easeInOut(k);
+    cam.panX = focusFly.fromX + (focusFly.toX - focusFly.fromX) * e;
+    cam.panY = focusFly.fromY + (focusFly.toY - focusFly.fromY) * e;
+    cam.dist = focusFly.fromD + (focusFly.toD - focusFly.fromD) * e;
+    if (k >= 1) focusFly = null;
+  }
+
+  function groupByConv() {
+    const groups = new Map();
+    for (const point of points) {
+      if (!point.conv || point.diary) continue;
+      const g = groups.get(point.conv) || { conv: point.conv, main: null, items: [], arts: 0, msgs: 0 };
+      if (point.kind === 'fact') g.arts += 1;
+      else if (point.kind === 'event') g.msgs += 1;
+      else if (point.kind === 'conclusion' && !g.main) g.main = point;
+      g.items.push(point);
+      groups.set(point.conv, g);
+    }
+    return groups;
+  }
+
+  /**
+   * 行星遨游：一轮对话走完再去下一轮 —— 对话主线 → 这场对话里说过的每一句 → 这场对话留下的每一件产物。
+   * 逐站贴脸飞，每一站自己发光，整条航线拉一条金色轨迹。
+   *
+   * 全量覆盖：所有恒星系都进，系里的行星 / 卫星一颗不抽，一趟约 45 分钟。
+   * 中途被打断（切去环绕、按 Esc）就记住停在哪颗恒星系，下次从那儿接着进。
+   */
+  let planetResumeConv = '';   // 上次停靠的恒星系，下次从这儿接着走
+
+  function buildPlanetLegs() {
+    const groups = [...groupByConv().values()]
+      .filter((g) => g.main && g.msgs >= 1)   // 有主线的都算一站：没留下产物的那几轮也进来，只是少了「产物」几站
+      .sort((a, b) => a.main.t - b.main.t);   // 顺着时间走，像把走过的一个月回看一遍
+    if (!groups.length) {
+      const recent = points.slice(-6);
+      return recent.map((p) => ({ point: p, dur: 1.6, dist: 900, dwell: 0.2, stage: 'talk' }));
+    }
+
+    // 从上次停靠的恒星系接着走，走到末尾再绕回开头 —— 每一趟都是完整一圈，不会永远卡在前几个系
+    const at = planetResumeConv ? groups.findIndex((g) => g.conv === planetResumeConv) : 0;
+    const start = at > 0 ? at : 0;
+    const cycle = start ? [...groups.slice(start), ...groups.slice(0, start)] : groups;
+    const picked = orderList(cycle, flightOrder);
+    const legs = [];
+    picked.forEach((g, index) => {
+      const chapter = { index: index + 1, total: picked.length };
+      // 系内不再抽样：这条对话说过的每一句、留下的每一件产物，都各占一站
+      const msgs = g.items.filter((p) => p.kind === 'event').sort((a, b) => a.t - b.t);
+      const arts = g.items.filter((p) => p.kind === 'fact').sort((a, b) => a.t - b.t);
+
+      // 1) 落到这条对话主线上：停久一点，把这一轮是干什么的说清楚
+      legs.push({ point: g.main, dur: 2.3, dist: 620 * layoutScale, dwell: 0.5, chapter, stage: 'main', conv: g.conv });
+      // 2) 系里每一颗行星（对话）都过一遍，按时间顺序，像顺着对话往下读
+      for (const point of msgs) {
+        legs.push({ point, dur: 0.72, dist: 440 * layoutScale, dwell: 0, chapter, stage: 'talk', conv: g.conv });
+      }
+      // 3) 再看这一轮留下的每一颗卫星（产物），贴得更近、停得稍久
+      for (const point of arts) {
+        legs.push({ point, dur: 1.15, dist: 400 * layoutScale, dwell: 0.25, chapter, stage: 'art', conv: g.conv });
+      }
+    });
+    return legs;
+  }
+
+  /** 恒星遨游：只沿着「对话主线」一颗颗穿过去，镜头一直在动。 */
+  function buildNebulaLegs() {
+    const mains = points
+      .filter((p) => p.kind === 'conclusion' && !p.diary && p.conv)
+      .sort((a, b) => a.t - b.t);
+    const picked = orderList(sampleEvenly(mains, 48), flightOrder);
+    if (!picked.length) return points.slice(-20).map((p) => ({ point: p, dur: 1.4, dist: 900, dwell: 0.1 }));
+    return picked.map((p) => ({ point: p, dur: 1.6, dist: 760 * layoutScale, dwell: 0.12 }));
+  }
+
+  function flightHud(show) {
+    document.getElementById('flight').classList.toggle('on', show);
+  }
+
+  // ============ 遨游 · 环绕 ============
+  /**
+   * 想象一颗把整片星海都包在里面的球 —— 球本身不画出来，飞船贴着球面飞。
+   * 镜头始终朝球心，但每一镜的「焦距」不同：有的收全景，有的推成长焦近景 / 微距，
+   * 只拍其中一团星云，剩下的跑出画外也没关系。
+   * 每一镜：随机换一段偏航（偶尔来一次大绕）+ 随机俯仰，缓入缓出地飘过去，
+   * 到位后还有一点手持漂移和缓慢推拉，不是停成一张静止截图。
+   */
+  function groupSphere() {
+    // 以原点为球心：布局本身就是围着原点堆出来的，镜头绕原点转才不会偏
+    let r = 0;
+    for (const p of points) {
+      if (p.diary) continue;
+      const d = Math.hypot(p.x, p.y, p.z);
+      if (d > r) r = d;
+    }
+    return Math.max(200, r * 1.02);
+  }
+
+  /** 视距：相机退到球外，让半径 r 的球占满画面（推近靠 cam.zoom 这条长焦，不往里开） */
+  function orbitDist(r) {
+    const fit = 0.47 * Math.min(innerWidth, innerHeight);
+    return Math.max(240, (FOCAL * r) / Math.max(120, fit));
+  }
+
+  // 取景档：全景 → 中景 → 近景 → 微距。越往后越只拍一块，画不满也不补
+  const ORBIT_FRAMES = [
+    { id: '全景', range: [1.22, 1.42], weight: 3, aim: false },
+    { id: '中景', range: [1.85, 2.5], weight: 4, aim: true },
+    { id: '近景', range: [2.9, 3.8], weight: 4, aim: true },
+    { id: '微距', range: [4.3, 5.4], weight: 2, aim: true },
+  ];
+
+  function pickOrbitFrame(seed) {
+    const total = ORBIT_FRAMES.reduce((sum, f) => sum + f.weight, 0);
+    let roll = rand(`of${seed}`) * total;
+    for (const f of ORBIT_FRAMES) {
+      roll -= f.weight;
+      if (roll <= 0) return f;
+    }
+    return ORBIT_FRAMES[0];
+  }
+
+  /** 近景得有个落点：多半挑一颗恒星（它周围一圈行星、卫星，近景才不会空），偶尔挑一颗会话 */
+  function pickOrbitTarget(seed) {
+    const stars = points.filter((p) => !p.diary && p.kind === 'conclusion');
+    const talks = points.filter((p) => !p.diary && p.kind === 'event');
+    const src = rand(`ow${seed}`) > 0.28 && stars.length ? stars : (talks.length ? talks : points);
+    if (!src.length) return null;
+    return src[Math.min(src.length - 1, Math.floor(rand(`oa${seed}`) * src.length))];
+  }
+
+  function startOrbit() {
+    const r = groupSphere();
+    flight.mode = 'orbit';
+    flight.legs = [];
+    flight.i = 0;
+    flight.p = 0;
+    flight.last = performance.now();
+    flight.paused = false;
+    flight.glide = null;
+    syncPauseBtn();
+    flight.orbit = {
+      r,
+      dist: orbitDist(r),
+      shot: 0,
+      swept: 0,                      // 累计绕过的弧度
+      t0: 0, travel: 1, hold: 0,
+      yawFrom: cam.yaw, yawTo: cam.yaw,
+      pitchFrom: cam.pitch, pitchTo: cam.pitch,
+      seed: 0,
+      bias: 1,                       // 滚轮给的焦距偏好，整段环绕都认这个系数
+      frame: 1, target: null, aimX: 0, aimY: 0,
+    };
+    focusFly = null;
+    spot = null;
+    selected = null;
+    detail.classList.remove('on');
+    pulses.length = 0;
+    cam.panX = 0;
+    cam.panY = 0;
+    cam.zoom = 1;                    // 先给一眼全景，再往近处钻
+    document.getElementById('fMode').textContent = '遨游 · 环绕';
+    document.getElementById('btnFlyPlanet').classList.remove('on');
+    document.getElementById('btnFlyNebula').classList.remove('on');
+    document.getElementById('btnFlyOrbit').classList.add('on');
+    document.body.classList.add('orbit');
+    flightHud(true);
+    nextOrbitShot(performance.now());
+  }
+
+  /** 换一镜：随机方向、随机俯仰、随机取景档，跟上一镜之间平滑过渡 */
+  function nextOrbitShot(now = performance.now()) {
+    const o = flight.orbit;
+    if (!o) return;
+    const shot = (o.shot || 0) + 1;
+    const seed = shot;
+    const dir = rand(`od${seed}`) > 0.5 ? 1 : -1;
+    const big = rand(`os${seed}`) > 0.8;                       // 两成镜头来一次大绕
+    const dYaw = dir * (big ? 1.9 + rand(`oy${seed}`) * 1.2 : 0.5 + rand(`oy${seed}`) * 1.15);
+    // 偶尔从正上方 / 正下方俯拍一次，平常收在 -0.9 ~ 0.65 的俯仰带里
+    const polar = rand(`ox${seed}`) > 0.84;
+    const pitchTo = polar
+      ? (rand(`oq${seed}`) > 0.5 ? 1 : -1) * (1.12 + rand(`ov${seed}`) * 0.24)
+      : -0.9 + rand(`op${seed}`) * 1.55;
+    // 第一镜给全景，先让人认出这是个整体；之后按权重随机取景
+    const frameDef = o.shot ? pickOrbitFrame(seed) : ORBIT_FRAMES[0];
+    const zoomTo = frameDef.range[0] + rand(`oz${seed}`) * (frameDef.range[1] - frameDef.range[0]);
+    const zoomPrev = Math.max(0.4, o.frame * o.bias);
+    o.shot = shot;
+    o.seed = seed;
+    o.t0 = now;
+    o.yawFrom = o.yawTo;
+    o.pitchFrom = o.pitchTo;
+    o.yawTo = o.yawFrom + dYaw;                                // 累加，不会突然倒回原点
+    o.pitchTo = pitchTo;
+    o.frame = zoomTo;
+    // 转到近景时落点要换一颗星；全景就回正，镜头对着球心
+    o.target = frameDef.aim ? pickOrbitTarget(seed) : null;
+    // 转场时长跟着转角走：大绕、大推拉就慢慢来，小挪就快一点
+    o.travel = Math.min(9.5, 2.2 + Math.abs(dYaw) * 1.55
+      + Math.abs(pitchTo - o.pitchFrom) * 1.2
+      + Math.abs(Math.log2(Math.max(0.4, zoomTo * o.bias) / zoomPrev)) * 0.85
+      + rand(`ot${seed}`) * 0.8);
+    o.hold = 3 + rand(`oh${seed}`) * 3.6 + Math.max(0, zoomTo - 2) * 0.7;   // 近景多看一会儿
+    o.lastE = 0;
+  }
+
+  function updateOrbit(now) {
+    const o = flight.orbit;
+    if (!o) return;
+    if (flight.paused) { flight.last = now; return; }   // 暂停：这一镜整个定住
+    const dt = Math.min(0.1, (now - flight.last) / 1000 || 0.016);
+    flight.last = now;
+    // 速度滑块对环绕同样有效：整段「飘过去 + 定妆」都按倍速走
+    const el = ((now - o.t0) / 1000) * flight.speed;
+    const k = clamp01(el / o.travel);
+    const e = easeInOut(k);
+    const settle = clamp01((el - o.travel) / 1.6);             // 到位后手持漂移慢慢起效
+    cam.yaw = o.yawFrom + (o.yawTo - o.yawFrom) * e
+      + Math.sin(now / 5200 + o.seed) * 0.026 * settle;
+    cam.pitch = o.pitchFrom + (o.pitchTo - o.pitchFrom) * e
+      + Math.cos(now / 6400 + o.seed) * 0.02 * settle;
+
+    // 焦距：每一镜推到自己的取景档，滚轮还能再乘一个偏好
+    const zoomTo = Math.max(0.75, Math.min(6, o.frame * (o.bias || 1)));
+    cam.zoom += (zoomTo - cam.zoom) * Math.min(1, dt * 1.35);
+    const breathe = orbitDist(o.r) * (1 + 0.025 * Math.sin(now / 7600 + o.seed));
+    cam.dist += (breathe - cam.dist) * Math.min(1, dt * 1.1);
+
+    // 近景把落点摆到画心；pan 是世界坐标的平移，随偏航走要每帧重算
+    let aimX = 0;
+    let aimY = 0;
+    if (o.target) {
+      const to = panFor(o.target);
+      if (to) {
+        // 不把落点硬摆到正中：偏 6 成刚好，画面不至于一半是空天
+        const cap = layoutRadius * 1.8;
+        o.aimX = Math.max(-cap, Math.min(cap, to.x * 0.62));
+        o.aimY = Math.max(-cap, Math.min(cap, to.y * 0.62));
+      }
+      aimX = o.aimX;
+      aimY = o.aimY;
+    }
+    cam.panX += (aimX - cam.panX) * Math.min(1, dt * 1.5);
+    cam.panY += (aimY - cam.panY) * Math.min(1, dt * 1.5);
+
+    o.swept += Math.abs((o.yawTo - o.yawFrom)) * (e - (o.lastE || 0));
+    o.lastE = e;
+
+    if (el >= o.travel + o.hold) {
+      nextOrbitShot(now);
+      return;
+    }
+    document.getElementById('fStep').textContent = `机位 ${o.shot} · 已绕 ${Math.round((o.swept * 180) / Math.PI)}°`;
+    document.getElementById('fProgress').style.width = `${(((o.swept / (Math.PI * 2)) % 1) * 100).toFixed(1)}%`;
+    const tilt = Math.round((cam.pitch * 180) / Math.PI);
+    const view = cam.zoom < 1.35 ? '全景' : cam.zoom < 2.4 ? '中景' : cam.zoom < 3.6 ? '近景' : '微距';
+    document.getElementById('fNow').textContent = `焦距 ${cam.zoom.toFixed(1)}× · ${view} · 俯仰 ${tilt > 0 ? '仰' : '俯'} ${Math.abs(tilt)}°`;
+  }
+
+  function startFlight(mode) {
+    // 遨游要经过对话主线 / 对话 / 产物三类点，先把它们都打开
+    showMain = true;
+    showTalk = true;
+    showArtifacts = true;
+    syncShowButtons();
+    if (mode === 'orbit') { startOrbit(); return; }
+    document.body.classList.remove('orbit');   // 从环绕切过来：镜头暗角随之退场
+    cam.zoom = 1;                              // 环绕的长焦别带到别的模式里
+    const legs = mode === 'planet' ? buildPlanetLegs() : buildNebulaLegs();
+    if (!legs.length) return;
+    flight.mode = mode;
+    flight.legs = legs;
+    flight.i = 0;
+    flight.p = -(legs[0].dwell || 0);
+    flight.last = performance.now();
+    flight.paused = false;
+    flight.glide = null;
+    flight.skipHit = false;
+    syncPauseBtn();
+    focusFly = null;
+    spot = null;
+    flight.yawBase = mode === 'nebula' ? 0.32 : 0.66;
+    flight.pitchBase = -0.24;
+    pulses.length = 0;
+    document.getElementById('fMode').textContent = `${FLIGHT_NAME[mode]} · ${ORDER_LABEL[flightOrder]}`;
+    document.getElementById('btnFlyPlanet').classList.toggle('on', mode === 'planet');
+    document.getElementById('btnFlyNebula').classList.toggle('on', mode === 'nebula');
+    document.getElementById('btnFlyOrbit').classList.remove('on');
+    flightHud(true);
+    selected = legs[0].point.id;
+    showDetail(legs[0].point);
+    hitNode(legs[0].point, performance.now(), 260);
+    syncHud();
+  }
+
+  function stopFlight() {
+    // 记下这一趟走到哪颗恒星系，下次 buildPlanetLegs 从那儿接着进
+    if (flight.mode === 'planet') {
+      const leg = flight.legs[flight.i];
+      if (leg && leg.conv) planetResumeConv = leg.conv;
+    }
+    flight.mode = null;
+    flight.paused = false;
+    flight.glide = null;
+    flight.skipHit = false;
+    syncPauseBtn();
+    flight.legs = [];
+    flight.orbit = null;
+    document.getElementById('btnFlyPlanet').classList.remove('on');
+    document.getElementById('btnFlyNebula').classList.remove('on');
+    document.getElementById('btnFlyOrbit').classList.remove('on');
+    document.body.classList.remove('orbit');
+    flightHud(false);
+  }
+
+  function syncHud() {
+    if (flight.mode === 'orbit') return;   // 环绕有自己的 HUD 节奏
+    const leg = flight.legs[flight.i];
+    if (!leg) return;
+    const done = flight.i + clamp01(flight.p);
+    const chapter = leg.chapter;
+    document.getElementById('fStep').textContent = chapter
+      ? `第 ${chapter.index} / ${chapter.total} 轮 · ${flight.i + 1} / ${flight.legs.length} 站`
+      : `${flight.i + 1} / ${flight.legs.length} 站`;
+    document.getElementById('fProgress').style.width = `${(done / flight.legs.length) * 100}%`;
+    const tag = leg.stage === 'main' ? '主线' : leg.stage === 'art' ? '产物' : leg.stage === 'talk' ? '对话' : '';
+    const title = leg.point.text.replace(/^(对话|产出)\s*[·:：]\s*/, '');
+    const hint = flight.paused ? ' · 已暂停：←→ 换站 · ↑↓ 换恒星 · 空格继续' : '';
+    document.getElementById('fNow').textContent = `${tag ? `[${tag}] ` : ''}${title.slice(0, 44)}${hint}`;
+  }
+
+  function updateFlight(now) {
+    if (!flight.mode) return;
+    if (flight.mode === 'orbit') { updateOrbit(now); return; }
+    if (!flight.legs.length) return;
+    const dt = Math.min(0.1, (now - flight.last) / 1000 || 0.016);
+    flight.last = now;
+    const leg = flight.legs[flight.i];
+    if (!leg) { stopFlight(); return; }
+
+    // 暂停：时间冻住，镜头定在当前站（换站时先滑过去），空格继续
+    if (flight.paused) {
+      cam.yaw += (flight.yawBase - cam.yaw) * Math.min(1, dt * 1.4);
+      cam.pitch += (flight.pitchBase - cam.pitch) * Math.min(1, dt * 1.4);
+      cam.dist += (leg.dist - cam.dist) * Math.min(1, dt * 1.4);
+      const glide = flight.glide;
+      if (glide) {
+        const gk = clamp01((now - glide.t0) / glide.dur);
+        const ge = easeInOut(gk);
+        cam.panX = glide.fromX + (glide.toX - glide.fromX) * ge;
+        cam.panY = glide.fromY + (glide.toY - glide.fromY) * ge;
+        if (gk >= 1) flight.glide = null;
+      } else {
+        lookAt(leg.point);
+      }
+      syncHud();
+      return;
+    }
+
+    // 姿态缓慢摆动，像飞船在微调方向；行星降落时每一站换一个绕行角度，不然站距近看着像静止
+    const orbitTurn = flight.mode === 'planet' ? Math.sin(flight.i * 0.92 + 0.4) * 0.34 : 0;
+    cam.yaw += (flight.yawBase + Math.sin(now / 9000) * 0.2 + orbitTurn - cam.yaw) * Math.min(1, dt * 1.8);
+    cam.pitch += (flight.pitchBase + Math.sin(now / 7000) * 0.06 - cam.pitch) * Math.min(1, dt * 1.8);
+    cam.dist += (leg.dist - cam.dist) * Math.min(1, dt * 1.15);
+
+    flight.p += (dt * flight.speed) / leg.dur;
+    if (flight.p >= 1) {
+      if (flight.skipHit) flight.skipHit = false;     // 暂停时换站已经砸过这一颗
+      else {
+        hitNode(leg.point, now, 0);
+        if (leg.stage === 'main') hitNode(leg.point, now, 520);   // 主线砸两下，砸得重一点
+      }
+      flight.i += 1;
+      flight.p = 0;
+      if (flight.i >= flight.legs.length) {
+        planetResumeConv = '';   // 一整圈走完了，下一趟从头再来
+        stopFlight();
+        return;
+      }
+      flight.p = -(flight.legs[flight.i].dwell || 0);
+      selected = flight.legs[flight.i].point.id;
+      showDetail(flight.legs[flight.i].point);
+    }
+
+    const next = flight.legs[flight.i];
+    const prev = flight.legs[Math.max(0, flight.i - 1)];
+    // 恒星遨游用匀速，行星降落用缓入缓出（更有「靠港」感）
+    const raw = clamp01(flight.p);
+    const k = flight.mode === 'nebula' ? raw : easeInOut(raw);
+    const a = prev.point;
+    const b = next.point;
+    lookAt({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k });
+    syncHud();
+  }
+
+
+  // 当前这一站套一圈「行星环」，把镜头锁定的对象点出来
+  function drawOrbitRing(pos, t) {
+    if (!flight.mode) return;
+    const leg = flight.legs[flight.i];
+    if (!leg) return;
+    const p = pos.get(leg.point.id);
+    if (!p) return;
+    const [r, g, b] = kindRGB(leg.point);
+    const base = Math.min(62, Math.max(7, 11 * p.f * 3));
+    const tilt = Math.sin(t / 4000) * 0.5;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = `rgba(${r},${g},${b},0.5)`;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, base * 2.4, base * 0.75, tilt, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(${r},${g},${b},0.2)`;
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, base * 3.3, base * 1.02, tilt, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ============ 光效的绘制 ============
+  /** 主线节点的光环：不同光效各有一套画法 */
+  function drawFXHalo(pos, t, list) {
+    const style = fx.halo;
+    if (!style || style === 'none') return;
+    const mains = [];
+    for (const point of list) {
+      if (point.kind !== 'conclusion' || point.diary) continue;
+      const p = pos.get(point.id);
+      if (!p || p.f < 0.22) continue;
+      if (p.x < -160 || p.x > innerWidth + 160 || p.y < -160 || p.y > innerHeight + 160) continue;
+      mains.push({ point, p });
+    }
+    if (!mains.length) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const sprite = getGlowSprite(fx.colors.conclusion.join(','));
+    for (const { point, p } of mains) {
+      const [r, g, b] = kindRGB(point);
+      const ph = point.phase || 0;
+      if (style === 'soft' || style === 'aura') {
+        const pulse = 0.6 + 0.4 * Math.sin(t / 2900 + ph);
+        const size = Math.min(220, Math.max(20, (style === 'aura' ? 132 : 86) * p.f * (0.8 + pulse * 0.4)));
+        ctx.globalAlpha = (style === 'aura' ? 0.24 : 0.12) * (0.7 + pulse * 0.5);
+        ctx.drawImage(sprite, p.x - size / 2, p.y - size / 2, size, size);
+      } else if (style === 'cell') {
+        const rad = Math.max(11, 32 * p.f);
+        ctx.globalAlpha = 0.62;
+        ctx.strokeStyle = `rgba(${r},${g},${b},0.5)`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, rad, rad * (0.8 + 0.14 * Math.sin(t / 2400 + ph)), Math.sin(t / 5200 + ph) * 0.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 0.35;
+        ctx.strokeStyle = `rgba(${r},${g},${b},0.3)`;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, rad * 0.55, rad * 0.48, -Math.sin(t / 3800 + ph) * 0.6, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 0.75;
+        ctx.fillStyle = `rgba(${r},${g},${b},0.8)`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(1.3, rad * 0.14), 0, Math.PI * 2);
+        ctx.fill();
+      } else if (style === 'ripple') {
+        for (let i = 0; i < 2; i += 1) {
+          const k = ((t / 2600 + ph + i * 0.5) % 1);
+          ctx.globalAlpha = (1 - k) * 0.35;
+          ctx.strokeStyle = `rgba(${r},${g},${b},0.85)`;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(2, (10 + k * 62) * p.f), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else if (style === 'spike') {
+        const len = Math.max(8, 30 * p.f) * (0.75 + 0.25 * Math.sin(t / 900 + ph));
+        ctx.globalAlpha = 0.38;
+        ctx.strokeStyle = `rgba(${r},${g},${b},0.8)`;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(p.x - len, p.y); ctx.lineTo(p.x - len * 0.22, p.y);
+        ctx.moveTo(p.x + len * 0.22, p.y); ctx.lineTo(p.x + len, p.y);
+        ctx.moveTo(p.x, p.y - len); ctx.lineTo(p.x, p.y - len * 0.22);
+        ctx.moveTo(p.x, p.y + len * 0.22); ctx.lineTo(p.x, p.y + len);
+        ctx.stroke();
+        ctx.globalAlpha = 0.24;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(4, len * 0.45), 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (style === 'spark') {
+        const tw = 0.4 + 0.6 * Math.abs(Math.sin(t / 1200 + ph * 3));
+        const len = Math.max(4, 13 * p.f) * tw;
+        ctx.globalAlpha = 0.55 * tw;
+        ctx.strokeStyle = `rgba(${r},${g},${b},0.9)`;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(p.x - len, p.y); ctx.lineTo(p.x + len, p.y);
+        ctx.moveTo(p.x, p.y - len); ctx.lineTo(p.x, p.y + len);
+        ctx.stroke();
+        const size = Math.max(14, 60 * p.f * tw);
+        ctx.globalAlpha = 0.16 * tw;
+        ctx.drawImage(sprite, p.x - size / 2, p.y - size / 2, size, size);
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  /** 全屏氛围层：扫描线、网格、雨雪、极光这些，一帧只画一次 */
+  function drawFXOverlay(t) {
+    const o = fx.overlay;
+    if (!o || o === 'none') return;
+    const W = innerWidth;
+    const H = innerHeight;
+    const [er, eg, eb] = fx.colors.event;
+    const [dr, dg, db] = fx.colors.diary;
+    ctx.save();
+
+    if (o === 'scan') {
+      const pat = getPattern('scan', 1, 4, (c) => { c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(0, 0, 1, 1); });
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = pat;
+      ctx.fillRect(0, 0, W, H);
+      const y = ((t * 0.05) % (H + 260)) - 260;
+      const g = ctx.createLinearGradient(0, y, 0, y + 260);
+      g.addColorStop(0, `rgba(${er},${eg},${eb},0)`);
+      g.addColorStop(0.5, `rgba(${er},${eg},${eb},0.06)`);
+      g.addColorStop(1, `rgba(${er},${eg},${eb},0)`);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = g;
+      ctx.fillRect(0, y, W, 260);
+    } else if (o === 'grid') {
+      const pat = getPattern('grid', 44, 44, (c) => {
+        c.strokeStyle = `rgba(${er},${eg},${eb},0.16)`;
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(0.5, 0); c.lineTo(0.5, 44);
+        c.moveTo(0, 0.5); c.lineTo(44, 0.5);
+        c.stroke();
+      });
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = pat;
+      ctx.fillRect(0, 0, W, H);
+    } else if (o === 'hexgrid') {
+      const pat = getPattern('hexgrid', 60, 52, (c) => {
+        c.strokeStyle = `rgba(${er},${eg},${eb},0.18)`;
+        c.lineWidth = 1;
+        const hex = (cx, cy, r) => {
+          c.beginPath();
+          for (let i = 0; i < 6; i += 1) {
+            const a = Math.PI / 6 + (i * Math.PI) / 3;
+            const px = cx + Math.cos(a) * r;
+            const py = cy + Math.sin(a) * r;
+            if (i) c.lineTo(px, py); else c.moveTo(px, py);
+          }
+          c.closePath();
+          c.stroke();
+        };
+        hex(15, 13, 14); hex(45, 13, 14); hex(0, 39, 14); hex(30, 39, 14); hex(60, 39, 14);
+      });
+      ctx.globalAlpha = 0.6;
+      ctx.fillStyle = pat;
+      ctx.fillRect(0, 0, W, H);
+    } else if (o === 'circuit') {
+      const pat = getPattern('circuit', 120, 120, (c) => {
+        c.strokeStyle = `rgba(${er},${eg},${eb},0.2)`;
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(0, 30); c.lineTo(40, 30); c.lineTo(40, 70); c.lineTo(90, 70);
+        c.moveTo(90, 70); c.lineTo(90, 110);
+        c.moveTo(20, 0); c.lineTo(20, 30);
+        c.moveTo(70, 0); c.lineTo(70, 45); c.lineTo(120, 45);
+        c.stroke();
+        c.fillStyle = `rgba(${er},${eg},${eb},0.35)`;
+        c.fillRect(37, 27, 6, 6);
+        c.fillRect(87, 67, 6, 6);
+        c.fillRect(17, 27, 6, 6);
+      });
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = pat;
+      ctx.fillRect(0, 0, W, H);
+    } else if (o === 'halftone') {
+      const pat = getPattern('halftone', 8, 8, (c) => {
+        c.fillStyle = 'rgba(230,225,210,0.16)';
+        c.beginPath();
+        c.arc(2, 2, 1.3, 0, Math.PI * 2);
+        c.fill();
+      });
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = pat;
+      ctx.fillRect(0, 0, W, H);
+    } else if (o === 'grain') {
+      const pat = getPattern('grain', 96, 96, (c) => {
+        for (let i = 0; i < 260; i += 1) {
+          c.fillStyle = `rgba(255,255,255,${0.02 + (((i * 37) % 13) / 13) * 0.05})`;
+          c.fillRect((i * 29) % 96, (i * 53) % 96, 1, 1);
+        }
+      });
+      ctx.globalAlpha = 0.7;
+      ctx.fillStyle = pat;
+      ctx.fillRect(0, 0, W, H);
+    } else if (o === 'vignette') {
+      const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.22, W / 2, H / 2, Math.max(W, H) * 0.72);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(1, 'rgba(0,0,0,0.72)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    } else if (o === 'rain') {
+      ctx.lineCap = 'butt';
+      for (let i = 0; i < 84; i += 1) {
+        const x = ((hash('rx' + i) % 1000) / 1000) * W;
+        const speed = 220 + (hash('rv' + i) % 460);
+        const len = 26 + (hash('rl' + i) % 88);
+        const y = ((t / 1000) * speed + (hash('ry' + i) % 1000)) % (H + len) - len;
+        ctx.strokeStyle = `rgba(${er},${eg},${eb},${0.04 + ((hash('ra' + i) % 9) / 100)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - 2.5, y + len);
+        ctx.stroke();
+      }
+    } else if (o === 'snow') {
+      for (let i = 0; i < 110; i += 1) {
+        const base = (hash('sx' + i) % 1000) / 1000;
+        const speed = 16 + (hash('sv' + i) % 40);
+        const sway = Math.sin(t / 2600 + i) * 16;
+        const x = base * W + sway;
+        const y = (((t / 1000) * speed) + (hash('sy' + i) % 1000)) % (H + 20);
+        const r = 0.8 + ((hash('sr' + i) % 10) / 10) * 1.6;
+        ctx.fillStyle = `rgba(${er},${eg},${eb},${0.18 + ((hash('sa' + i) % 12) / 40)})`;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (o === 'ember') {
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 66; i += 1) {
+        const x = ((hash('ex' + i) % 1000) / 1000) * W + Math.sin(t / 900 + i) * 18;
+        const speed = 30 + (hash('ev' + i) % 60);
+        const y = H - (((t / 1000) * speed + (hash('ey' + i) % 1000)) % (H + 60));
+        const r = 0.7 + ((hash('er' + i) % 10) / 10) * 1.5;
+        ctx.fillStyle = `rgba(${dr},${dg},${db},${0.1 + ((hash('ea' + i) % 10) / 40)})`;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (o === 'bokeh') {
+      const sprite = getGlowSprite(fx.colors.fact.join(','));
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 14; i += 1) {
+        const x = ((hash('bx' + i) % 1000) / 1000) * W + Math.sin(t / 5200 + i) * 40;
+        const y = ((hash('by' + i) % 1000) / 1000) * H + Math.cos(t / 6100 + i) * 30;
+        const r = 80 + ((hash('br' + i) % 100) / 100) * 170;
+        ctx.globalAlpha = 0.05 + ((hash('ba' + i) % 10) / 100);
+        ctx.drawImage(sprite, x - r, y - r, r * 2, r * 2);
+      }
+      ctx.globalAlpha = 1;
+    } else if (o === 'aurora') {
+      // 一条光带由十几片竖向切片拼成，左右用 sin 衰减做出柔性边缘，不然看得出直角
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 3; i += 1) {
+        const rgb = hex2rgb(`#${fx.pal[i === 0 ? 0 : i === 1 ? 2 : 1].replace('#', '')}`);
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, `rgba(${rgb.join(',')},0)`);
+        g.addColorStop(0.28, `rgba(${rgb.join(',')},0.2)`);
+        g.addColorStop(0.72, `rgba(${rgb.join(',')},0.072)`);
+        g.addColorStop(1, `rgba(${rgb.join(',')},0)`);
+        ctx.fillStyle = g;
+        const cx = W * (0.2 + i * 0.3) + Math.sin(t / 4200 + i * 1.7) * 80;
+        const halfW = W * 0.3;
+        const slices = 18;
+        for (let k = 0; k < slices; k += 1) {
+          const mid = (k + 0.5) / slices;
+          const fall = Math.pow(Math.sin(Math.PI * mid), 1.7);
+          ctx.globalAlpha = fall * (0.7 + 0.3 * Math.sin(t / 2600 + i + k * 0.4));
+          ctx.fillRect(cx - halfW + (2 * halfW * k) / slices, -H * 0.1, (2 * halfW) / slices + 1, H * 1.05);
+        }
+      }
+      ctx.globalAlpha = 1;
+    } else if (o === 'chroma') {
+      ctx.globalCompositeOperation = 'lighter';
+      const gl = ctx.createRadialGradient(0, H * 0.5, 0, 0, H * 0.5, W * 0.7);
+      gl.addColorStop(0, 'rgba(255,60,200,0.10)');
+      gl.addColorStop(1, 'rgba(255,60,200,0)');
+      ctx.fillStyle = gl;
+      ctx.fillRect(0, 0, W, H);
+      const gr = ctx.createRadialGradient(W, H * 0.5, 0, W, H * 0.5, W * 0.7);
+      gr.addColorStop(0, 'rgba(60,220,255,0.10)');
+      gr.addColorStop(1, 'rgba(60,220,255,0)');
+      ctx.fillStyle = gr;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  // ============ 遨游的视觉层 ============
+  function drawTrail(pos, t) {
+    if (!flight.mode || flight.legs.length < 2) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    // 恒星遨游是一条连续航线，整条都画；行星遨游只看眼前这一小段，免得满屏长线打结
+    const from = flight.mode === 'nebula' ? 0 : Math.max(0, flight.i - 14);
+    const to = flight.mode === 'nebula' ? flight.legs.length - 2 : Math.min(flight.legs.length - 2, flight.i + 6);
+    for (let i = from; i <= to; i += 1) {
+      const legA = flight.legs[i];
+      const legB = flight.legs[i + 1];
+      if (flight.mode === 'planet' && legA.conv && legB.conv && legA.conv !== legB.conv) continue;  // 换轮的那一跳不拉线
+      const a = pos.get(legA.point.id);
+      const b = pos.get(legB.point.id);
+      if (!a || !b) continue;
+      const near = Math.exp(-Math.abs(i - flight.i) / 6);
+      ctx.strokeStyle = `rgba(255,200,110,${0.05 + near * 0.4})`;
+      ctx.lineWidth = 0.7 + near * 1.9;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 光晕精灵：一张预渲染的径向渐变，反复贴图比重建 gradient 快一个量级
+  const glowCache = new Map();
+  function getGlowSprite(rgb = '190,165,255') {
+    if (glowCache.has(rgb)) return glowCache.get(rgb);
+    const size = 128;
+    const cv = document.createElement('canvas');
+    cv.width = size;
+    cv.height = size;
+    const g2 = cv.getContext('2d');
+    const g = g2.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    g.addColorStop(0, `rgba(${rgb},0.9)`);
+    g.addColorStop(0.3, `rgba(${rgb},0.3)`);
+    g.addColorStop(0.62, `rgba(${rgb},0.08)`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    g2.fillStyle = g;
+    g2.fillRect(0, 0, size, size);
+    glowCache.set(rgb, cv);
+    return cv;
+  }
+
+  // 星云：一团很淡的雾，把「同一类的东西」兜在同一片光里
+  function drawCloudFog(pos, t) {
+    if (flight.mode === 'planet') return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const cloud of cloudIndex.values()) {
+      if (!cloud.count) continue;
+      const cp = project({ x: cloud.cx, y: cloud.cy, z: cloud.cz, phase: cloud.phase }, t);
+      if (cp.f < 0.1) continue;
+      const rad = cloud.r * cp.f * 1.75;
+      if (rad < 10) continue;
+      if (cp.x + rad < 0 || cp.x - rad > innerWidth || cp.y + rad < 0 || cp.y - rad > innerHeight) continue;
+      const sprite = getGlowSprite(cloud.rgb.join(','));
+      const breathe = 0.85 + 0.15 * Math.sin(t / 5200 + cloud.phase);
+      ctx.globalAlpha = 0.14 * breathe;
+      ctx.drawImage(sprite, cp.x - rad * 1.35, cp.y - rad * 1.35, rad * 2.7, rad * 2.7);
+      ctx.globalAlpha = 0.11 * breathe;
+      ctx.drawImage(sprite, cp.x - rad * 0.72, cp.y - rad * 0.72, rad * 1.44, rad * 1.44);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  // 行星轨道：一条主线下的「对话」被摆成绕着恒星的几圈，淡淡勾出来才看得出层级
+  function drawSystemOrbits(pos, t) {
+    const activeConv = stationConv;
+    const hoverPoint = hovered ? points.find((p) => p.id === hovered) : null;
+    const selPoint = selected ? points.find((p) => p.id === selected) : null;
+    const focusConv = (selPoint && selPoint.conv) || (hoverPoint && hoverPoint.conv) || '';
+    const rgb = fx.colors.conclusion.join(',');
+    let drawn = 0;
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (const sys of systemIndex.values()) {
+      if (!sys.star || !sys.rings.length) continue;
+      const sp = pos.get(sys.star.id);
+      if (!sp || sp.f < 0.28) continue;
+      const hot = sys.conv === activeConv || sys.conv === focusConv;
+      if (!hot) {
+        if (sp.x < -140 || sp.x > innerWidth + 140 || sp.y < -140 || sp.y > innerHeight + 140) continue;
+        if (drawn > 56) continue;
+      }
+      drawn += 1;
+      for (const ring of sys.rings) {
+        if (ring.points.length < 3) continue;
+        const ringPos = ring.points.map((point) => pos.get(point.id));
+        if (ringPos.some((q) => !q)) continue;   // 这一类被显隐按钮关掉了，整圈一起收
+        const deep = sp.f > 0.9;   // 拉近了才把每一圈都展开，远看只留最外圈
+        if (!hot && !deep && ring !== sys.rings[sys.rings.length - 1]) continue;
+        ctx.globalAlpha = hot ? 0.62 : 0.24 * Math.min(1, sp.f * 2);
+        ctx.strokeStyle = `rgba(${rgb},1)`;
+        ctx.lineWidth = hot ? 1.25 : 0.9;
+        ctx.beginPath();
+        ringPos.forEach((q, i) => {
+          if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y);
+        });
+        ctx.closePath();
+        ctx.stroke();
+      }
+      if (hot) {
+        // 卫星挂在哪颗行星上，用一根短线牵一下
+        ctx.globalAlpha = 0.2;
+        ctx.lineWidth = 0.7;
+        for (const sat of sys.sats) {
+          const a = pos.get(sat.id);
+          const b = pos.get(sat.hostId);
+          if (!a || !b) continue;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function drawNebulaGlow(pos, t) {
+    if (flight.mode !== 'nebula') return;
+    // 只给最靠前的几十颗主线打光，远处的看不见，也没必要算
+    const near = [];
+    for (const point of points) {
+      if (point.kind !== 'conclusion' || point.diary) continue;
+      const p = pos.get(point.id);
+      if (!p) continue;
+      if (p.x < -200 || p.x > innerWidth + 200 || p.y < -200 || p.y > innerHeight + 200) continue;
+      near.push({ p, point });
+    }
+    if (!near.length) return;
+    near.sort((a, b) => b.p.f - a.p.f);
+    const sprite = getGlowSprite(fx.colors.conclusion.join(','));
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const item of near.slice(0, 26)) {
+      const { p, point } = item;
+      const pulse = 0.55 + 0.45 * Math.sin(t / 2600 + point.phase);
+      const r = Math.max(24, 130 * p.f * (0.7 + pulse * 0.4));
+      ctx.globalAlpha = 0.1 + pulse * 0.12;
+      ctx.drawImage(sprite, p.x - r, p.y - r, r * 2, r * 2);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  /**
+   * 当前「正在亮着」的恒星系。三种遨游共用同一套点亮：恒星发光、轨道圈亮起、
+   * 这一系的对话 / 产物不退暗，画面上其余的压下去 —— 差别只在点亮强度 stationK。
+   *  - 行星遨游：看当前这一站
+   *  - 恒星遨游：看当前这条对话主线
+   *  - 环绕：看这一镜的落点（落点不是恒星就取它所属的主线），全景镜头不点亮
+   */
+  function resolveStation(pos) {
+    stationConv = '';
+    stationStar = null;
+    stationSys = null;
+    stationK = 0;
+    if (flight.mode === 'planet' || flight.mode === 'nebula') {
+      const leg = flight.legs[flight.i];
+      if (!leg || !leg.point) return;
+      const conv = leg.conv || leg.point.conv || '';
+      const sys = systemIndex.get(conv);
+      stationConv = conv;
+      stationSys = sys || null;
+      stationStar = (sys && sys.star) || (leg.point.kind === 'conclusion' ? leg.point : null);
+      stationK = flight.mode === 'planet' ? 1 : 0.86;
+      return;
+    }
+    if (flight.mode !== 'orbit' || !flight.orbit) return;
+    // 环绕：推近了才点亮，免得全景一上来就把整片海压暗
+    const k = clamp01((cam.zoom - 1.45) / 0.55);
+    if (k <= 0.02) return;
+    // 谁在画心附近就点亮谁：镜头飘到哪儿，亮的就是哪一族
+    const cx = innerWidth / 2;
+    const cy = innerHeight / 2;
+    const limit = 0.4 * Math.min(innerWidth, innerHeight);
+    let best = null;
+    let bestD = Infinity;
+    for (const sys of systemIndex.values()) {
+      if (!sys.star) continue;
+      const sp = pos.get(sys.star.id);
+      if (!sp) continue;
+      const d = Math.hypot(sp.x - cx, sp.y - cy);
+      if (d < bestD) { bestD = d; best = sys.star; }
+    }
+    if (!best || bestD > limit) return;     // 画心附近一颗恒星都没有，就不点亮
+    stationConv = best.conv || '';
+    stationStar = best;
+    stationSys = systemIndex.get(stationConv) || null;
+    stationK = k * (1 - 0.35 * clamp01(bestD / limit));   // 越居中越亮
+  }
+
+  // 恒星系光效：恒星自己亮着，顺手在身后拖一小段光尾（行星遨游 / 恒星遨游逐站飞时才拖）
+  function drawStationGlow(pos, t) {
+    const leg = (flight.mode === 'planet' || flight.mode === 'nebula') ? flight.legs[flight.i] : null;
+    if (!stationStar && !leg) return;
+    const pulse = 0.6 + 0.4 * Math.sin(t / 760);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    // 1) 恒星的光晕：不管镜头在哪一档，这颗星都亮着，是整族的中心
+    if (stationStar && (!leg || leg.point.id !== stationStar.id)) {
+      const sp = pos.get(stationStar.id);
+      if (sp) {
+        const [sr, sg, sb] = kindRGB(stationStar);
+        const starSprite = getGlowSprite(`${sr},${sg},${sb}`);
+        const starSize = Math.min(360, Math.max(34, (leg ? 150 : 210) * sp.f * (0.9 + pulse * 0.26)));
+        if (sp.x > -starSize && sp.x < innerWidth + starSize
+          && sp.y > -starSize && sp.y < innerHeight + starSize) {
+          // 逐站飞的时候，当前这站自己已经有一团光了，恒星这层就淡一点，别叠成一片白
+          const baseA = leg ? 0.075 : 0.32;
+          ctx.globalAlpha = (baseA + pulse * baseA * 0.7) * (0.55 + 0.45 * stationK);
+          ctx.drawImage(starSprite, sp.x - starSize / 2, sp.y - starSize / 2, starSize, starSize);
+        }
+      }
+    }
+
+    // 2) 整个恒星系的柔光：环绕靠这层把「这一族」读出来（逐站飞时镜头已经贴在族里，不需要）
+    if (!leg && stationSys) {
+      const sp = pos.get(stationStar.id);
+      if (sp) {
+        const rad = Math.min(620, Math.max(120, (stationSys.maxR || 14) * sp.f * 1.9));
+        if (sp.x > -rad && sp.x < innerWidth + rad && sp.y > -rad && sp.y < innerHeight + rad) {
+          const [sr, sg, sb] = kindRGB(stationStar);
+          const fam = ctx.createRadialGradient(sp.x, sp.y, Math.max(1, rad * 0.05), sp.x, sp.y, rad);
+          fam.addColorStop(0, `rgba(${sr},${sg},${sb},${0.2 * stationK})`);
+          fam.addColorStop(0.42, `rgba(${sr},${sg},${sb},${0.1 * stationK})`);
+          fam.addColorStop(0.75, `rgba(${sr},${sg},${sb},${0.03 * stationK})`);
+          fam.addColorStop(1, `rgba(${sr},${sg},${sb},0)`);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = fam;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    if (!leg) { ctx.globalAlpha = 1; ctx.restore(); return; }
+    const p = pos.get(leg.point.id);
+    if (!p) { ctx.globalAlpha = 1; ctx.restore(); return; }
+    const [r, g, b] = kindRGB(leg.point);
+    const sprite = getGlowSprite(`${r},${g},${b}`);
+    const size = Math.min(260, Math.max(30, 118 * p.f * (0.9 + pulse * 0.26)));
+    ctx.globalAlpha = 0.13 + pulse * 0.11;
+    ctx.drawImage(sprite, p.x - size / 2, p.y - size / 2, size, size);
+
+    // 光尾：从上一站到当前位置的一段渐隐光弧，让「在飞」看得出来
+    const prevLeg = flight.legs[Math.max(0, flight.i - 1)];
+    const prev = prevLeg && pos.get(prevLeg.point.id);
+    if (prev && prev !== p) {
+      const k = clamp01(flight.p);
+      const hx = prev.x + (p.x - prev.x) * k;
+      const hy = prev.y + (p.y - prev.y) * k;
+      const steps = 7;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < steps; i += 1) {
+        const t0 = i / steps;
+        const t1 = (i + 1) / steps;
+        ctx.globalAlpha = 0.1 + t0 * 0.3;
+        ctx.strokeStyle = `rgba(${r},${g},${b},${0.12 + t0 * 0.4})`;
+        ctx.lineWidth = 1 + t0 * 2.4;
+        ctx.beginPath();
+        ctx.moveTo(prev.x + (hx - prev.x) * t0, prev.y + (hy - prev.y) * t0);
+        ctx.lineTo(prev.x + (hx - prev.x) * t1, prev.y + (hy - prev.y) * t1);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function activeFolderName() {
+    const hit = points.find((p) => p.id === hovered) || points.find((p) => p.id === selected);
+    return hit && hit.kind === 'fact' ? hit.folder : '';
+  }
+
+  // 产物文件夹高亮：悬停/选中一件产物，同文件夹的其它产物一起点亮，并用虚线串成星座
+  function drawFolderRings(pos, t) {
+    if (flight.mode) return;   // 遨游时画面留给镜头
+    const name = activeFolderName();
+    if (!name) return;
+    const members = folderGroups.get(name) || [];
+    if (members.length < 2) return;
+    const members2 = members
+      .map((point) => ({ point, p: pos.get(point.id) }))
+      .filter((x) => x.p);
+    if (!members2.length) return;
+
+    ctx.save();
+    // 按时间把同目录的产物串起来
+    const ordered = members2.slice().sort((a, b) => a.point.t - b.point.t);
+    const factRGB = fx.colors.fact.join(',');
+    ctx.setLineDash([3, 4]);
+    ctx.lineWidth = 0.8;
+    ctx.strokeStyle = `rgba(${factRGB},0.26)`;
+    ctx.beginPath();
+    ordered.forEach((m, i) => (i ? ctx.lineTo(m.p.x, m.p.y) : ctx.moveTo(m.p.x, m.p.y)));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 每个成员套一圈光
+    for (const m of members2) {
+      const r = Math.max(4, 7 * m.p.f + 3);
+      ctx.strokeStyle = `rgba(${factRGB},${0.35 + 0.25 * Math.sin(t / 380 + m.point.phase)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(m.p.x, m.p.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 标签挂在最靠前的那一件旁边
+    const front = members2.reduce((a, b) => (b.p.f > a.p.f ? b : a), members2[0]);
+    ctx.font = '600 11px "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = `rgba(${factRGB},.95)`;
+    ctx.fillText(`${name} · ${members.length} 件产物`, front.p.x, front.p.y - Math.max(14, 9 * front.p.f));
+    ctx.textAlign = 'left';
+    ctx.restore();
+  }
+
+  function drawPulses(pos, t) {
+    if (!pulses.length) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    for (let i = pulses.length - 1; i >= 0; i -= 1) {
+      const pulse = pulses[i];
+      const dur = pulse.dur || 1600;
+      const age = t - pulse.t0;
+      if (!pulse.hold && age > dur) { pulses.splice(i, 1); continue; }
+      if (age < 0) continue;
+      const p = pulse.point ? pos.get(pulse.point.id) : null;
+      if (!p) continue;
+      drawHitFx(pulse, p, pulse.hold ? pulse.fixedK : clamp01(age / dur), t, pos);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  /** 到站/点中时在节点上炸一下：30 种画法，样式在开炸那一刻定格 */
+  function hitNode(point, now = performance.now(), delay = 0) {
+    if (!point) return;
+    const style = HIT_MAP.get(hitFx.id) || HIT_LIST[0];
+    pulses.push({ point, t0: now + delay, kind: point.kind || 'event', hit: style.id, dur: style.dur });
+    if (pulses.length > 14) pulses.splice(0, pulses.length - 14);
+  }
+
+  const HIT_HOT = [255, 244, 214];
+  const HIT_COLD = [70, 148, 255];
+  /** 把节点色往饱和推一把：星海底色本来就淡，不推一把看不出渐变里的颜色 */
+  const saturate = (c, k2 = 1.5) => {
+    const l = (c[0] + c[1] + c[2]) / 3;
+    return c.map((v) => Math.max(0, Math.min(255, l + (v - l) * k2)));
+  };
+
+  /**
+   * 命中时在节点上亮起来的不是一圈线，而是一颗「立体」的光：
+   * 高光偏左上 = 受光面，往右下逐渐转冷、边缘收进星海 = 背光面与大气衰减。
+   * 体积全靠径向渐变堆出来，一帧里不描任何环形描边。
+   * 时间上仍然是 白热 → 节点本色 → 冷蓝尾焰 的连续插值。
+   */
+  function drawHitFx(pulse, p, k, t, pos) {
+    const base = saturate(kindRGB(pulse.kind));
+    const [r, g, b] = base;
+    const mix = (a, b2, u) => [
+      a[0] + (b2[0] - a[0]) * u,
+      a[1] + (b2[1] - a[1]) * u,
+      a[2] + (b2[2] - a[2]) * u,
+    ];
+    const smooth = (v) => {
+      const u = Math.max(0, Math.min(1, v));
+      return u * u * (3 - 2 * u);
+    };
+    const cold = mix(base, HIT_COLD, 0.6);
+    const cur = k < 0.3
+      ? mix(HIT_HOT, base, smooth(k / 0.3))
+      : k < 0.66
+        ? mix(base, cold, smooth((k - 0.3) / 0.36))
+        : mix(cold, HIT_COLD, smooth((k - 0.66) / 0.34));
+    const rgba = (c, a) => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${Math.max(0, Math.min(1, a))})`;
+    const C = (a) => rgba(cur, a);
+    const f = Math.min(1.7, Math.max(0.4, p.f || 1));   // 贴脸时封顶，别让一团光糊满屏
+    const fade = 1 - k;
+    const x = p.x;
+    const y = p.y;
+    const sprite = getGlowSprite(`${r},${g},${b}`);
+    const hotSprite = getGlowSprite(`${HIT_HOT[0]},${HIT_HOT[1]},${HIT_HOT[2]}`);
+    const ease = (v) => 1 - Math.pow(1 - Math.max(0, Math.min(1, v)), 2);
+    const GAIN = 1.8;   // 星海底色很密，光要压得住才看得见
+    const clampA = (v) => Math.max(0, Math.min(1, v));
+    const LIGHT = [-0.42, -0.46];   // 光源在左上，球的高光就往那边偏
+
+    /**
+     * 一颗球：焦点偏光面 → 白热高光；往外是本色的受光面，再往外转冷，
+     * 最后一路收到全透明。边界融进背景，所以读起来是「球」不是「环」。
+     * spec 控制高光里掺多少白：1 = 正常白热核，越小越偏纯色（彩球用）。
+     */
+    const orbAt = (cx, cy, rad, a, gain2 = 1, tint = cur, spec = 1) => {
+      if (a <= 0.004 || rad <= 1) return;
+      const alpha = clampA(a * GAIN * gain2);
+      if (alpha <= 0.004) return;
+      // 大气散射：球外面一层更大更淡的柔光，给它「浮在星海里」的体积感
+      const haze = rad * 1.9;
+      ctx.globalAlpha = alpha * 0.34;
+      ctx.drawImage(sprite,
+        cx + LIGHT[0] * rad * 0.5 - haze, cy + LIGHT[1] * rad * 0.5 - haze,
+        haze * 2, haze * 2);
+      const grd = ctx.createRadialGradient(
+        cx + LIGHT[0] * rad, cy + LIGHT[1] * rad, Math.max(0.6, rad * 0.06),
+        cx, cy, rad * 1.02,
+      );
+      grd.addColorStop(0, rgba(mix(HIT_HOT, tint, 0.46 + 0.32 * (1 - spec)), alpha * 0.94));
+      grd.addColorStop(0.17, rgba(mix(HIT_HOT, tint, 0.74 + 0.22 * (1 - spec)), alpha * 0.74));
+      grd.addColorStop(0.44, rgba(tint, alpha * 0.46));
+      grd.addColorStop(0.7, rgba(mix(tint, cold, 0.55), alpha * 0.24));
+      grd.addColorStop(0.9, rgba(mix(tint, HIT_COLD, 0.8), alpha * 0.08));
+      grd.addColorStop(1, rgba(mix(tint, HIT_COLD, 0.9), 0));
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = grd;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad * 1.02, 0, Math.PI * 2);
+      ctx.fill();
+      // 受光面上再点一颗高光：球体「鼓起来」最直接的信号，比描边管用
+      if (spec > 0.45 && rad > 9) {
+        const spot = rad * 0.3;
+        ctx.globalAlpha = clampA(alpha * 0.62);
+        ctx.drawImage(hotSprite,
+          cx + LIGHT[0] * rad * 1.02 - spot, cy + LIGHT[1] * rad * 1.02 - spot,
+          spot * 2, spot * 2);
+      }
+    };
+    const orb = (rad, a, gain2 = 1, tint = cur, spec = 1) => orbAt(x, y, rad, a, gain2, tint, spec);
+
+    /** 压扁的球 = 一层能看到厚度和透视的光盘（冲击波、花瓣用它） */
+    const discAt = (cx, cy, rx, ry, rot, a, gain2 = 1, tint = cur, spec = 1) => {
+      if (a <= 0.004 || rx <= 1) return;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.scale(1, Math.max(0.04, ry / rx));
+      ctx.translate(-cx, -cy);
+      orbAt(cx, cy, rx, a, gain2, tint, spec);
+      ctx.restore();
+    };
+    const blob = (size, a) => {
+      if (a <= 0.004 || size <= 2) return;
+      ctx.globalAlpha = Math.min(1, a * GAIN);
+      ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
+    };
+    const line = (x1, y1, x2, y2, a, lw) => {
+      if (a <= 0.004) return;
+      const alpha = Math.max(0, Math.min(1, a * GAIN));
+      ctx.globalAlpha = 1;
+      const grd = ctx.createLinearGradient(x1, y1, x2, y2);
+      grd.addColorStop(0, rgba(mix(HIT_HOT, cur, 0.3), alpha));
+      grd.addColorStop(0.5, rgba(cur, alpha * 0.92));
+      grd.addColorStop(1, rgba(mix(cur, cold, 0.65), alpha * 0.28));
+      ctx.strokeStyle = grd;
+      ctx.lineWidth = lw * 1.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    };
+    const dot = (cx, cy, rad, a) => {
+      if (a <= 0.004 || rad <= 0.2) return;
+      ctx.globalAlpha = clampA(a * GAIN);
+      ctx.fillStyle = C(1);
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    // 命中瞬间先亮一颗核心：内核白热、外圈本色，本身就是一层径向渐变
+    const flash = Math.max(0, 1 - k / 0.52);
+    if (flash > 0) {
+      const size = 62 * f * (0.55 + flash * 1.15);
+      const glow = Math.pow(flash, 1.5) * 0.6;
+      ctx.globalAlpha = Math.min(1, glow * GAIN);
+      ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
+      const core = size * (0.3 + 0.22 * flash);
+      ctx.globalAlpha = Math.min(1, glow * 1.15);
+      ctx.drawImage(hotSprite, x - core / 2, y - core / 2, core, core);
+    }
+
+    switch (pulse.hit) {
+      case 'sphere': {
+        const rad = (14 + ease(k) * 152) * f;
+        orb(rad, fade * 0.72, 1, cur, 0.55);
+        orb(rad * 0.52, fade * 0.55, 1.05);
+        blob(46 * f * (1 + k * 2.2), Math.pow(fade, 2) * 0.3);
+        break;
+      }
+      case 'mitosis': {
+        const sep = ease(k) * 56 * f;
+        const rad = (14 + k * 16) * f;
+        // 一团光球分裂成两团：各自有受光面，中间还剩一条将断未断的桥
+        for (const dir of [-1, 1]) {
+          orbAt(x + dir * sep, y, rad, fade * 0.7);
+          dot(x + dir * sep + dir * rad * 0.26, y - rad * 0.34, Math.max(1, rad * 0.18), fade * 0.8);
+        }
+        if (k < 0.55) {
+          line(x - sep, y, x + sep, y, fade * 0.34 * (1 - k / 0.55), 2.4 * f);
+        }
+        break;
+      }
+      case 'fission': {
+        orb(44 * f * (1 + k * 1.15), Math.pow(fade, 2.6) * 0.85, 1.15);
+        for (let i = 0; i < 11; i += 1) {
+          const a = (i / 11) * Math.PI * 2 + (hash(pulse.point?.id + 'f' + i) % 1);
+          const d = (24 + ease(k) * (120 + (hash('fd' + i) % 70))) * f;
+          const size = (6.5 + (hash('fs' + i) % 6)) * f;
+          orbAt(x + Math.cos(a) * d, y + Math.sin(a) * d, size, fade * 0.62);
+        }
+        break;
+      }
+      case 'nova': {
+        orb(72 * f * (0.6 + k * 0.9), Math.pow(fade, 2) * 0.55);
+        for (let i = 0; i < 6; i += 1) {
+          const a = (i / 6) * Math.PI * 2 + 0.3;
+          const len = (18 + ease(k) * 128) * f * (0.82 + 0.18 * Math.sin(t / 200 + i));
+          line(x + Math.cos(a) * 8 * f, y + Math.sin(a) * 8 * f,
+            x + Math.cos(a) * len, y + Math.sin(a) * len, fade * 0.66, 2);
+        }
+        break;
+      }
+      case 'supernova': {
+        orb(ease(k) * 205 * f, fade * 0.3, 0.9, cur, 0.4);
+        orb(ease(k) * 128 * f, fade * 0.46, 1, cur, 0.55);
+        orb(38 * f * (0.6 + k), Math.pow(fade, 2.4) * 0.8, 1.15);
+        for (let i = 0; i < 16; i += 1) {
+          const a = (i / 16) * Math.PI * 2 + (hash('sn' + i) % 60) / 100;
+          const d = ease(k) * (150 + (hash('snd' + i) % 90)) * f;
+          dot(x + Math.cos(a) * d, y + Math.sin(a) * d, (1.2 + (hash('snr' + i) % 12) / 10) * f, fade * 0.7);
+        }
+        break;
+      }
+      case 'shockwave': {
+        // 两层压扁的光盘：近处大而淡、里层小而亮，压过去有透视的厚度
+        discAt(x, y, ease(k) * 240 * f, ease(k) * 74 * f, -0.22, fade * 0.5, 0.9);
+        const k2 = clamp01(k - 0.18);
+        discAt(x, y, ease(k2) * 168 * f, ease(k2) * 52 * f, -0.22, fade * 0.32);
+        orb(30 * f, Math.pow(fade, 2.6) * 0.7, 1.15);
+        break;
+      }
+      case 'hexburst': {
+        const rad = ease(k) * 130 * f;
+        if (rad > 2) {
+          // 一块六棱的晶体：受光面在左上，右下转冷——填出体积而不是描边
+          const rot = k * 0.9;
+          const grd = ctx.createRadialGradient(x - rad * 0.3, y - rad * 0.34, rad * 0.04, x, y, rad);
+          grd.addColorStop(0, rgba(mix(HIT_HOT, cur, 0.3), fade * 0.5));
+          grd.addColorStop(0.5, rgba(cur, fade * 0.26));
+          grd.addColorStop(1, rgba(mix(cur, HIT_COLD, 0.8), 0));
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = grd;
+          ctx.beginPath();
+          for (let i = 0; i < 6; i += 1) {
+            const a = rot + (i / 6) * Math.PI * 2;
+            const px = x + Math.cos(a) * rad;
+            const py = y + Math.sin(a) * rad;
+            if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+        orb(38 * f * (1 + k), Math.pow(fade, 2) * 0.6);
+        break;
+      }
+      case 'star4': {
+        const L = (0.25 + Math.sin(Math.PI * k) * 0.95) * 150 * f;
+        for (let i = 0; i < 2; i += 1) {
+          const a = i * Math.PI / 2 + Math.PI / 4;
+          line(x - Math.cos(a) * L, y - Math.sin(a) * L,
+            x + Math.cos(a) * L, y + Math.sin(a) * L, fade * 0.66, 1.6);
+          const a2 = a + Math.PI / 2;
+          line(x - Math.cos(a2) * L * 0.55, y - Math.sin(a2) * L * 0.55,
+            x + Math.cos(a2) * L * 0.55, y + Math.sin(a2) * L * 0.55, fade * 0.4, 1);
+        }
+        orb(40 * f * (0.8 + k), Math.pow(fade, 2) * 0.6);
+        break;
+      }
+      case 'cross': {
+        const L = (0.2 + Math.sin(Math.PI * Math.pow(k, 0.7)) * 0.9) * 230 * f;
+        line(x - L, y, x + L, y, fade * 0.6, 3 * fade + 0.6);
+        line(x, y - L * 0.34, x, y + L * 0.34, fade * 0.34, 1.4);
+        orb(32 * f, Math.pow(fade, 2) * 0.78, 1.15);
+        break;
+      }
+      case 'ripple': {
+        // 三团光球一圈接一圈地推出去，后一团更小更淡
+        for (let i = 0; i < 3; i += 1) {
+          const kk = clamp01(k - i * 0.14);
+          if (kk <= 0) continue;
+          orb(ease(kk) * (168 - i * 30) * f, (1 - kk) * (0.34 - i * 0.06), 0.9, cur, 0.45);
+        }
+        orb(24 * f, Math.pow(fade, 3) * 0.5);
+        break;
+      }
+      case 'sonar': {
+        const rad = Math.max(2, ease(k) * 190 * f);
+        orb(rad, fade * 0.26, 0.9);
+        // 扫描扇面：一块从中心铺开的体积光，绕着节点转
+        const ang = k * Math.PI * 4;
+        const grd = ctx.createRadialGradient(x, y, 1, x, y, rad);
+        grd.addColorStop(0, rgba(cur, fade * 0.55));
+        grd.addColorStop(0.5, rgba(cur, fade * 0.22));
+        grd.addColorStop(1, rgba(mix(cur, HIT_COLD, 0.6), 0));
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.arc(x, y, rad, ang, ang + 0.8);
+        ctx.closePath();
+        ctx.fill();
+        dot(x, y, 2.2 * f, fade);
+        break;
+      }
+      case 'heartbeat': {
+        const beat = (kk, str) => {
+          const e = clamp01(kk);
+          if (e <= 0 || e >= 1) return;
+          orb(ease(e) * 96 * f * str, Math.sin(Math.PI * e) * 0.5 * str, 1.05);
+        };
+        beat(k, 1);
+        beat(clamp01((k - 0.3) / 0.7), 0.7);
+        orb(28 * f, Math.pow(fade, 2) * 0.5);
+        break;
+      }
+      case 'spark': {
+        for (let i = 0; i < 14; i += 1) {
+          const a = (i / 14) * Math.PI * 2 + (hash('sp' + i) % 40) / 60;
+          const d = (16 + ease(k) * (60 + (hash('spd' + i) % 80))) * f;
+          const len = 16 * f * fade;
+          line(x + Math.cos(a) * d, y + Math.sin(a) * d,
+            x + Math.cos(a) * (d + len), y + Math.sin(a) * (d + len), fade * 0.8, 1.2);
+        }
+        orb(26 * f, Math.pow(fade, 3) * 0.7);
+        break;
+      }
+      case 'shatter': {
+        for (let i = 0; i < 8; i += 1) {
+          const a = (i / 8) * Math.PI * 2 + (hash('sh' + i) % 50) / 100;
+          const d = ease(k) * (42 + (hash('shd' + i) % 90)) * f;
+          const size = (7 + (hash('shs' + i) % 8)) * f * (0.5 + fade * 0.5);
+          const cx = x + Math.cos(a) * d;
+          const cy = y + Math.sin(a) * d;
+          const rot = k * (1.4 + (hash('shr' + i) % 20) / 10) + a;
+          const fac = (hash('shc' + i) % 100) / 100;
+          ctx.globalAlpha = clampA(fade * 0.62 * GAIN);
+          ctx.fillStyle = rgba(mix(cur, HIT_COLD, fac * 0.8), 1);
+          ctx.beginPath();
+          for (let j = 0; j < 3; j += 1) {
+            const aa = rot + (j / 3) * Math.PI * 2;
+            const px = cx + Math.cos(aa) * size;
+            const py = cy + Math.sin(aa) * size;
+            if (j) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+        orb(34 * f, Math.pow(fade, 2) * 0.55);
+        break;
+      }
+      case 'vortex': {
+        for (let arm = 0; arm < 3; arm += 1) {
+          ctx.globalAlpha = clampA(fade * 0.45 * GAIN);
+          ctx.strokeStyle = C(1);
+          ctx.lineWidth = 1.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          for (let i = 0; i <= 18; i += 1) {
+            const u = i / 18;
+            const rad = (4 + u * 128 * ease(k)) * f;
+            const a = (arm / 3) * Math.PI * 2 + u * 3.4 + k * 2.6;
+            const px = x + Math.cos(a) * rad;
+            const py = y + Math.sin(a) * rad;
+            if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+          }
+          ctx.stroke();
+        }
+        orb(30 * f, Math.pow(fade, 3) * 0.7);
+        break;
+      }
+      case 'blackhole': {
+        // 外面的光球往中心塌，越塌越亮，碎光沿着螺旋掉进去
+        const rad = (170 - 140 * k) * f;
+        orb(rad, (1 - k) * 0.22, 0.85);
+        orb(Math.max(4, rad * 0.55), (1 - k) * 0.4);
+        for (let i = 0; i < 14; i += 1) {
+          const a = (i / 14) * Math.PI * 2 + k * 3.6;
+          const d = (1 - ease(k)) * (34 + (hash('bhd' + i) % 92)) * f;
+          dot(x + Math.cos(a) * d, y + Math.sin(a) * d, 1.9 * f * (1 - k * 0.4), (1 - k) * 0.75);
+        }
+        orb(22 * f * (0.4 + k * 0.9), Math.pow(1 - k, 2) * 0.85, 1.25);
+        break;
+      }
+      case 'lightning': {
+        for (let i = 0; i < 5; i += 1) {
+          const base = (i / 5) * Math.PI * 2 + (hash('lb' + i) % 60) / 100;
+          const len = (70 + (hash('ll' + i) % 90)) * f;
+          ctx.globalAlpha = clampA(fade * (0.5 + 0.5 * ((i + Math.floor(t / 70)) % 2)) * 0.85 * GAIN);
+          ctx.strokeStyle = C(1);
+          ctx.lineWidth = 1.3;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          for (let j = 1; j <= 4; j += 1) {
+            const u = j / 4;
+            const jitter = ((hash('lj' + i + '_' + j) % 100) / 100 - 0.5) * 30 * u * f;
+            ctx.lineTo(
+              x + Math.cos(base) * len * u + Math.cos(base + Math.PI / 2) * jitter,
+              y + Math.sin(base) * len * u + Math.sin(base + Math.PI / 2) * jitter,
+            );
+          }
+          ctx.stroke();
+        }
+        orb(34 * f, Math.pow(fade, 2) * 0.7);
+        break;
+      }
+      case 'prism': {
+        // 三颗错位的彩球：每一颗自己也是球，叠在一起像色散开的立体光
+        const cols = [[255, 70, 110], [70, 255, 160], [90, 150, 255]];
+        cols.forEach((col, i) => {
+          const rad = (14 + ease(k) * (92 + i * 16)) * f;
+          const a2 = (i / 3) * Math.PI * 2 + k * 0.6;
+          const off = (18 + i * 10) * f * (0.35 + k);
+          orbAt(x + Math.cos(a2) * off, y + Math.sin(a2) * off, rad, fade * 0.3, 1, col, 0.15);
+        });
+        orb(24 * f, Math.pow(fade, 2) * 0.6, 1.1);
+        break;
+      }
+      case 'bubble': {
+        // 泡也是球：淡到快看不见的一层壳 + 左上一点高光，末尾破掉
+        const life = k > 0.82 ? Math.max(0, 1 - (k - 0.82) / 0.18) : 1;
+        const rad = (10 + ease(k) * 76) * f * (1 + 0.05 * Math.sin(t / 180 + k * 6));
+        orb(rad, fade * 0.3 * life, 0.85, cur, 0.2);
+        orbAt(x - rad * 0.22, y - rad * 0.28, rad * 0.4 * life, fade * 0.34, 1.2);
+        dot(x - rad * 0.4, y - rad * 0.42, Math.max(0.8, rad * 0.1), fade * 0.85 * life);
+        break;
+      }
+      case 'spiral': {
+        for (let i = 0; i < 22; i += 1) {
+          const u = i / 22;
+          const rad = u * 140 * f * (0.4 + ease(k) * 0.9);
+          const a = u * 5.2 + k * 3.4;
+          dot(x + Math.cos(a) * rad, y + Math.sin(a) * rad,
+            Math.max(0.7, (1 - u * 0.5) * 2.4 * f), fade * 0.8 * (1 - u * 0.4));
+        }
+        orb(28 * f, Math.pow(fade, 2) * 0.5);
+        break;
+      }
+      case 'beam': {
+        const hgt = ease(k) * 300 * f;
+        const wid = Math.max(3, 16 * f * (1 - k * 0.45));
+        const grad = ctx.createLinearGradient(x, y, x, y - hgt);
+        grad.addColorStop(0, C(fade * 0.5));
+        grad.addColorStop(1, C(0));
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = grad;
+        ctx.fillRect(x - wid / 2, y - hgt, wid, hgt);
+        orb(34 * f, fade * 0.55);
+        for (let i = 0; i < 3; i += 1) {
+          const kk = clamp01(k - i * 0.14);
+          if (kk <= 0) continue;
+          orbAt(x + Math.sin(i * 2.1 + t / 300) * 7 * f, y - ease(kk) * 250 * f,
+            (11 - i * 2.4) * f, (1 - kk) * 0.44);
+        }
+        break;
+      }
+      case 'petal': {
+        // 六片压扁的光球当花瓣：每片都有自己的受光面，转着张开
+        const n = 6;
+        for (let i = 0; i < n; i += 1) {
+          const a = (i / n) * Math.PI * 2 + k * 0.85;
+          const len = (12 + ease(k) * 68) * f;
+          discAt(x + Math.cos(a) * len * 0.55, y + Math.sin(a) * len * 0.55,
+            len * 0.54, len * 0.22, a, fade * 0.34);
+        }
+        orb(24 * f, Math.pow(fade, 2) * 0.5);
+        break;
+      }
+      case 'grid': {
+        const side = ease(k) * 150 * f;
+        if (side > 4) {
+          const cols2 = 3;
+          for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+            line(x + sx * side * 0.16, y + sy * side * 0.16, x + sx * side, y + sy * side, fade * 0.36, 1);
+          }
+          for (let i = 1; i <= cols2; i += 1) {
+            const u = i / cols2;
+            const d = side * (0.16 + u * 0.84);
+            const aa = fade * 0.2 * (1.15 - u);
+            line(x - d, y - d, x + d, y - d, aa, 0.9);
+            line(x - d, y + d, x + d, y + d, aa, 0.9);
+            line(x - d, y - d, x - d, y + d, aa, 0.9);
+            line(x + d, y - d, x + d, y + d, aa, 0.9);
+          }
+        }
+        orb(26 * f, Math.pow(fade, 2) * 0.55);
+        break;
+      }
+      case 'rune': {
+        const rad = (26 + ease(k) * 70) * f;
+        // 一圈小光球当符文，转着走；中间三条光边连成三角
+        for (let i = 0; i < 8; i += 1) {
+          const a = (i / 8) * Math.PI * 2 - k * 1.4;
+          orbAt(x + Math.cos(a) * rad, y + Math.sin(a) * rad, 5.5 * f, fade * 0.5, 1.15);
+        }
+        for (let i = 0; i < 3; i += 1) {
+          const a = (i / 3) * Math.PI * 2 + k * 1.2;
+          const b2 = a + (Math.PI * 2) / 3;
+          line(x + Math.cos(a) * rad * 0.5, y + Math.sin(a) * rad * 0.5,
+            x + Math.cos(b2) * rad * 0.5, y + Math.sin(b2) * rad * 0.5, fade * 0.38, 1.3);
+        }
+        orb(20 * f, Math.pow(fade, 3) * 0.55);
+        break;
+      }
+      case 'quake': {
+        // 边缘一圈碎光被震开，抖的是位置，不是描边的圆
+        const rad = ease(k) * 140 * f;
+        for (let i = 0; i < 16; i += 1) {
+          const a = (i / 16) * Math.PI * 2 + (hash('qk' + i) % 40) / 100;
+          const jitter = 1 + 0.1 * Math.sin(a * 7 + t / 90) + 0.06 * Math.sin(a * 13 - t / 140);
+          orbAt(x + Math.cos(a) * rad * jitter, y + Math.sin(a) * rad * jitter,
+            (5 + (hash('qs' + i) % 5)) * f, fade * 0.4);
+        }
+        orb(28 * f, Math.pow(fade, 2) * 0.55);
+        break;
+      }
+      case 'comet': {
+        const ang = -0.62;
+        const d = ease(k) * 230 * f;
+        const hx = x + Math.cos(ang) * d;
+        const hy = y + Math.sin(ang) * d;
+        const grad = ctx.createLinearGradient(x, y, hx, hy);
+        grad.addColorStop(0, C(0));
+        grad.addColorStop(1, C(fade * 0.85));
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.4 * fade + 0.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(hx, hy);
+        ctx.stroke();
+        orb(34 * f, fade * 0.6);
+        orbAt(hx, hy, 15 * f, fade * 0.7, 1.1);
+        break;
+      }
+      case 'web': {
+        const near = [];
+        for (const [, q] of pos) {
+          if (q === p) continue;
+          const d = Math.hypot(q.x - x, q.y - y);
+          if (d < 260) near.push({ q, d });
+        }
+        near.sort((a, b2) => a.d - b2.d);
+        for (const { q, d } of near.slice(0, 7)) {
+          const a = fade * 0.46 * (1 - d / 260) * (0.4 + ease(k) * 0.9);
+          line(x, y, q.x, q.y, a, 0.9);
+        }
+        orb(30 * f, Math.pow(fade, 2) * 0.6);
+        break;
+      }
+      case 'ember': {
+        for (let i = 0; i < 15; i += 1) {
+          const ph = (hash('em' + i) % 100) / 100;
+          const rise = ease(k) * (50 + ph * 120) * f;
+          const dx = Math.sin(k * 5 + i) * 14 * f;
+          const a = fade * (0.32 + ph * 0.46);
+          dot(x + dx + (ph - 0.5) * 46 * f, y - rise, Math.max(0.6, (1.6 - ph) * f), a);
+        }
+        orb(32 * f, Math.pow(fade, 3) * 0.5);
+        break;
+      }
+      case 'echo': {
+        for (let i = 0; i < 3; i += 1) {
+          const kk = clamp01(k - i * 0.19);
+          if (kk <= 0) continue;
+          orb(ease(kk) * (170 - i * 34) * f, (1 - kk) * (0.4 - i * 0.09), 0.9, cur, 0.4);
+        }
+        orb(22 * f, Math.pow(fade, 3) * 0.45);
+        break;
+      }
+      default: {
+        // 三层光球错开时间往外推：每层都是实心的立体光，内亮外透，
+        // 边界一路收到全透明 —— 读起来是一团被点亮的空间，不是一圈环。
+        for (let i = 0; i < 3; i += 1) {
+          const kk = clamp01(k - i * 0.1);
+          if (kk <= 0) continue;
+          const rad = (18 + ease(kk) * (172 - i * 74)) * f;
+          orb(rad, (1 - kk) * (0.4 - i * 0.09), 1, cur, i ? 0.4 : 0.75);
+        }
+        orb((22 + k * 34) * f, fade * 0.5, 1.15);
+        blob(118 * f * (0.4 + k), fade * 0.16);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+
+  function pick(mx, my) {
+    const now = performance.now();
+    let best = null;
+    let bestDist = 16;
+    for (const point of points) {
+      const p = lastPos.get(point.id);
+      if (!p) continue;   // 被显隐开关关掉的点不参与拾取
+      const dist = Math.hypot(p.x - mx, p.y - my);
+      if (dist < bestDist) { bestDist = dist; best = point; }
+    }
+    return best;
+  }
+
+  /** 说清楚这颗星在层级里的位置：是恒星、行星还是卫星，绕着谁 */
+  function chainOf(point) {
+    if (point.diary) return '日记 · 按天归档';
+    const sys = systemIndex.get(point.conv || '');
+    const star = sys && sys.star;
+    const short = (text) => {
+      const t = String(text || '').replace(/^(对话|产出)\s*[·:：]\s*/, '');
+      return t.length > 18 ? `${t.slice(0, 18)}…` : t;
+    };
+    if (point.kind === 'conclusion') return '恒星 · 这一团对话的中心';
+    if (point.kind === 'event') return star ? `行星 · 绕「${short(star.text)}」` : '行星';
+    if (point.kind === 'fact') {
+      const host = point.hostId ? points.find((q) => q.id === point.hostId) : null;
+      return host ? `卫星 · 贴着「${short(host.text)}」` : '卫星';
+    }
+    return '';
+  }
+
+  function showDetail(point) {
+    if (!point) { detail.classList.remove('on'); return; }
+    detail.classList.add('on');
+    document.getElementById('dKind').textContent = point.diary ? `日记 · ${point.diary.date}` : (KIND_LABEL[point.kind] || point.kind);
+    document.getElementById('dText').textContent = point.full || point.text;
+    const when = new Date(point.t);
+    document.getElementById('dTime').textContent = `${when.getMonth() + 1}/${when.getDate()} ${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}`;
+    document.getElementById('dTopic').textContent = point.folder && point.kind === 'fact'
+      ? `${point.cloud || '未归档'} 星体 · 文件夹 ${point.folder}`
+      : `${point.cloud || point.cluster || point.topic} 星体`;
+    document.getElementById('dChain').textContent = chainOf(point);
+    document.getElementById('dSource').textContent = point.source?.type === 'diary' ? '那天我写的回顾' : (point.source?.type === 'longterm' ? '来自会话标题或产物索引' : '来自当时的对话');
+    document.getElementById('dTags').innerHTML = (point.keywords || []).map((k) => `<span>${k}</span>`).join('');
+  }
+
+  // 左键拖动 = 转整片海（三维），右键拖动 = 平移，滚轮 = 拉近拉远。
+  window.addEventListener('mousedown', (event) => {
+    if (event.button !== 0 && event.button !== 2) return;
+    if (event.target.closest && event.target.closest('button, a, input, textarea, #searchList')) return;
+    if (flight.mode) stopFlight();   // 手动接管镜头，遨游让位
+    focusFly = null;
+    spot = null;
+    event.preventDefault();
+    dragging = {
+      x: event.clientX,
+      y: event.clientY,
+      mode: event.button === 2 ? 'pan' : 'orbit',
+      yaw: cam.yaw,
+      pitch: cam.pitch,
+      panX: cam.panX,
+      panY: cam.panY,
+    };
+    dragMoved = false;
+    canvas.style.cursor = 'grabbing';
+  });
+  canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+  window.addEventListener('mouseup', () => {
+    if (!dragging) return;
+    dragging = null;
+    canvas.style.cursor = 'grab';
+  });
+  window.addEventListener('mousemove', (event) => {
+    if (dragging) {
+      const dx = event.clientX - dragging.x;
+      const dy = event.clientY - dragging.y;
+      if (Math.hypot(dx, dy) > 4) dragMoved = true;
+      if (dragging.mode === 'orbit') {
+        cam.yaw = dragging.yaw + dx * 0.006;
+        cam.pitch = Math.max(-1.35, Math.min(1.35, dragging.pitch - dy * 0.006));
+      } else {
+        const k = effDist() / FOCAL;
+        cam.panX = dragging.panX - dx * k;
+        cam.panY = dragging.panY - dy * k;
+      }
+      return;
+    }
+    if (event.target !== canvas) { hovered = null; return; }
+    const hit = pick(event.clientX, event.clientY);
+    hovered = hit ? hit.id : null;
+    canvas.style.cursor = hit ? 'pointer' : 'grab';
+  });
+  canvas.addEventListener('click', (event) => {
+    if (swallowClick) { swallowClick = false; dragMoved = false; return; }
+    if (dragMoved) { dragMoved = false; return; }
+    const hit = pick(event.clientX, event.clientY);
+    selected = hit ? hit.id : null;
+    showDetail(hit);
+    spot = null;
+    if (hit) hitNode(hit);   // 手动点中，也算一次「击中」
+  });
+  canvas.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    focusFly = null;
+    const factor = event.deltaY > 0 ? 1.08 : 0.92;
+    // 环绕里滚轮改的是焦距：推近就只看一块，不用把整群都框进来
+    if (flight.mode === 'orbit' && flight.orbit) {
+      flight.orbit.bias = Math.max(0.5, Math.min(2.6, (flight.orbit.bias || 1) / factor));
+      return;
+    }
+    cam.dist = Math.min(3200, Math.max(380, cam.dist * factor));
+  }, { passive: false });
+
+  function syncShowButtons() {
+    document.getElementById('btnMain').classList.toggle('on', showMain);
+    document.getElementById('btnTalk').classList.toggle('on', showTalk);
+    document.getElementById('btnArtifacts').classList.toggle('on', showArtifacts);
+  }
+  document.getElementById('btnMain').addEventListener('click', (event) => {
+    showMain = !showMain;
+    event.currentTarget.classList.toggle('on', showMain);
+  });
+  document.getElementById('btnTalk').addEventListener('click', (event) => {
+    showTalk = !showTalk;
+    event.currentTarget.classList.toggle('on', showTalk);
+  });
+  document.getElementById('btnArtifacts').addEventListener('click', (event) => {
+    showArtifacts = !showArtifacts;
+    event.currentTarget.classList.toggle('on', showArtifacts);
+  });
+  document.getElementById('btnFlyPlanet').addEventListener('click', () => {
+    if (flight.mode === 'planet') { stopFlight(); return; }
+    startBGM();
+    startFlight('planet');
+  });
+  document.getElementById('btnFlyNebula').addEventListener('click', () => {
+    if (flight.mode === 'nebula') { stopFlight(); return; }
+    startBGM();
+    startFlight('nebula');
+  });
+  document.getElementById('btnFlyOrbit').addEventListener('click', () => {
+    if (flight.mode === 'orbit') { stopFlight(); return; }
+    startBGM();
+    startFlight('orbit');
+  });
+  document.getElementById('fStop').addEventListener('click', (event) => {
+    togglePause();
+    event.currentTarget.blur();   // 别让空格把按钮又点一遍
+  });
+
+  // 站序：三个按钮，点谁算谁；正在飞就按新站序从头重排一遍
+  function syncOrder() {
+    document.querySelectorAll('#ordGrp button.ord').forEach((btn) => {
+      btn.classList.toggle('on', btn.dataset.ord === flightOrder);
+    });
+  }
+  for (const btn of document.querySelectorAll('#ordGrp button.ord')) {
+    btn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const next = btn.dataset.ord;
+      if (next === flightOrder) { syncOrder(); return; }
+      flightOrder = next;
+      try { localStorage.setItem('sea.flightOrder', flightOrder); } catch {}
+      syncOrder();
+      if (flight.mode === 'orbit') {
+        toast(`站序 · ${ORDER_LABEL[flightOrder]}（环绕不排站，留给行星遨游用）`);
+        return;
+      }
+      if (flight.mode) {
+        const mode = flight.mode;
+        stopFlight();
+        startFlight(mode);   // 正在遨游：立刻按新顺序重新起飞，音乐不停
+        toast(`站序 · ${ORDER_LABEL[flightOrder]}，已重新排站`);
+      } else {
+        toast(`站序 · ${ORDER_LABEL[flightOrder]}`);
+      }
+    });
+  }
+  syncOrder();
+  document.getElementById('speed').addEventListener('input', (event) => {
+    flight.speed = Number(event.target.value) || 1;
+    document.getElementById('speedVal').textContent = `${flight.speed.toFixed(1)}×`;
+  });
+  window.addEventListener('keydown', (event) => {
+    // 在输入框里打字时，U / L / 空格这些快捷键要让位
+    const typing = /^(input|textarea)$/i.test(event.target.tagName || '');
+    if (event.key === '/' && !typing) {
+      event.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+      return;
+    }
+    if (typing) return;
+    // 空格：暂停 / 继续；暂停后 ←→ 逐站、↑↓ 只跳恒星
+    if ((event.key === ' ' || event.code === 'Space') && flight.mode) {
+      event.preventDefault();
+      togglePause();
+      return;
+    }
+    if (flight.mode && flight.paused) {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); stepLeg(-1); return; }
+      if (event.key === 'ArrowRight') { event.preventDefault(); stepLeg(1); return; }
+      if (event.key === 'ArrowUp') { event.preventDefault(); stepStar(-1); return; }
+      if (event.key === 'ArrowDown') { event.preventDefault(); stepStar(1); return; }
+    }
+    if (event.key === 'Escape' && flight.mode) stopFlight();
+    if (event.key === 'u' || event.key === 'U') setUIHidden(!uiHidden);
+    if (event.key === 'l' || event.key === 'L') {
+      showLines = !showLines;
+      document.getElementById('btnLines').classList.toggle('on', showLines);
+    }
+  });
+
+  // ---- 界面隐藏：点一下全淡出；只有把鼠标送到屏幕最上沿才唤回来 ----
+  const UI_EDGE = 14;       // 顶部这么多像素内算「到顶」
+  const UI_NEAR = 90;       // 靠近这么多像素，先浮出一条细光提示
+  let uiHidden = false;
+  let uiHiddenAt = 0;
+  function setUIHidden(hidden) {
+    uiHidden = hidden;
+    document.body.classList.toggle('noui', hidden);
+    if (!hidden) document.body.classList.remove('edge');
+    document.getElementById('btnUI').classList.toggle('on', !hidden);
+    if (hidden) uiHiddenAt = performance.now();
+  }
+  document.getElementById('btnUI').addEventListener('click', (event) => {
+    event.stopPropagation();
+    setUIHidden(!uiHidden);
+  });
+  window.addEventListener('mousemove', (event) => {
+    if (!uiHidden) return;
+    // 别的移动一概不回界面，只有顶到最上沿才唤出
+    document.body.classList.toggle('edge', event.clientY <= UI_NEAR);
+    // 刚隐藏的那一下不算，否则手指还没松开界面就回来了
+    if (event.clientY <= UI_EDGE && performance.now() - uiHiddenAt > 420) {
+      setUIHidden(false);
+      document.body.classList.remove('edge');
+    }
+  });
+  // 鼠标移出窗口 / 甩到顶部后离开，提示光要收回去
+  document.addEventListener('mouseleave', () => {
+    if (uiHidden) document.body.classList.remove('edge');
+  });
+  window.addEventListener('blur', () => document.body.classList.remove('edge'));
+
+  // ---- 搜索：输入 → 下拉 → 选中就飞过去 ----
+  const searchWrap = document.getElementById('searchWrap');
+  const searchInput = document.getElementById('searchInput');
+  const searchList = document.getElementById('searchList');
+  let searchHits = [];
+  let searchIdx = -1;
+  let swallowClick = false;   // 点下拉项时，别让落刀的那一下顺带点到海里的星
+
+  const escHTML = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /** 标题命中排最前，关键词次之，正文最后；同分看谁更新 */
+  function scorePoint(point, q) {
+    const text = (point.text || '').toLowerCase();
+    const keys = (point.keywords || []).join(' ').toLowerCase();
+    const meta = `${point.folder || ''} ${point.cluster || ''} ${point.topic || ''}`.toLowerCase();
+    if (text.startsWith(q)) return 100;
+    if (text.includes(q)) return 82;
+    if (keys.startsWith(q)) return 64;
+    if (keys.includes(q)) return 56;
+    if (meta.includes(q)) return 44;
+    if ((point.full || '').toLowerCase().includes(q)) return 30;
+    return 0;
+  }
+
+  /** 截一小段文字，把命中的那几个字标黄 */
+  function snippet(raw, q) {
+    const text = String(raw || '');
+    const at = text.toLowerCase().indexOf(q);
+    const start = at > 16 ? at - 16 : 0;
+    let body = text.slice(start, start + 56);
+    if (start > 0) body = `…${body}`;
+    if (start + 56 < text.length) body += '…';
+    const pos = body.toLowerCase().indexOf(q);
+    if (pos < 0) return escHTML(body);
+    return escHTML(body.slice(0, pos)) + '<b>' + escHTML(body.slice(pos, pos + q.length)) + '</b>'
+      + escHTML(body.slice(pos + q.length));
+  }
+
+  function renderSearch(q) {
+    searchList.innerHTML = '';
+    if (!searchHits.length) {
+      const none = document.createElement('div');
+      none.className = 'none';
+      none.textContent = `没有找到「${searchInput.value.trim()}」，换个词试试`;
+      searchList.append(none);
+      searchList.classList.add('on');
+      return;
+    }
+    searchHits.forEach((point, index) => {
+      const item = document.createElement('div');
+      item.className = `item${index === searchIdx ? ' sel' : ''}`;
+      const dot = document.createElement('i');
+      dot.style.background = `rgb(${kindRGB(point).join(',')})`;
+      const text = document.createElement('div');
+      text.className = 't';
+      text.innerHTML = snippet(point.text || point.full, q);
+      const meta = document.createElement('span');
+      meta.className = 'm';
+      meta.textContent = point.diary ? '日记' : (KIND_LABEL[point.kind] || '');
+      item.append(dot, text, meta);
+      item.addEventListener('mousedown', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        swallowClick = true;
+        setTimeout(() => { swallowClick = false; }, 600);
+        chooseResult(index);
+      });
+      searchList.append(item);
+    });
+    searchList.classList.add('on');
+  }
+
+  function runSearch() {
+    const q = searchInput.value.trim().toLowerCase();
+    if (!q) {
+      searchHits = [];
+      searchIdx = -1;
+      searchList.classList.remove('on');
+      return;
+    }
+    searchHits = points
+      .map((point) => ({ point, score: scorePoint(point, q) }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score || (b.point.t || 0) - (a.point.t || 0))
+      .slice(0, 8)
+      .map((x) => x.point);
+    searchIdx = searchHits.length ? 0 : -1;
+    renderSearch(q);
+  }
+
+  function chooseResult(index) {
+    const point = searchHits[index];
+    if (!point) return;
+    searchList.classList.remove('on');
+    searchInput.blur();
+    gotoPoint(point);
+  }
+
+  searchInput.addEventListener('input', runSearch);
+  searchInput.addEventListener('focus', () => { if (searchInput.value.trim()) runSearch(); });
+  searchInput.addEventListener('keydown', (event) => {
+    if (event.isComposing) return;   // 中文输入法还没上屏，回车不算选中
+    if (event.key === 'Escape') {
+      searchList.classList.remove('on');
+      searchInput.blur();
+      return;
+    }
+    if (!searchHits.length) {
+      if (event.key === 'Enter') event.preventDefault();
+      return;
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      searchIdx = (searchIdx + step + searchHits.length) % searchHits.length;
+      renderSearch(searchInput.value.trim().toLowerCase());
+      const sel = searchList.querySelector('.item.sel');
+      if (sel) sel.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      chooseResult(searchIdx < 0 ? 0 : searchIdx);
+    }
+  });
+  document.addEventListener('mousedown', (event) => {
+    if (!searchWrap.contains(event.target)) searchList.classList.remove('on');
+  });
+
+  // ---- 直线开关 ----
+  document.getElementById('btnLines').addEventListener('click', (event) => {
+    showLines = !showLines;
+    event.currentTarget.classList.toggle('on', showLines);
+  });
+
+  // ---- 两个面板：光效（整体气质）/ 击中节点光效（到站那一炸）----
+  const fxGrid = document.getElementById('fxGrid');
+  const hitGrid = document.getElementById('hitGrid');
+  const fxPanel = document.getElementById('fxPanel');
+  const hitPanel = document.getElementById('hitPanel');
+  const btnFX = document.getElementById('btnFX');
+  const btnHitFX = document.getElementById('btnHitFX');
+
+  function markChips(grid, id) {
+    grid.querySelectorAll('.chip').forEach((chip) => chip.classList.toggle('on', chip.dataset.fx === id));
+  }
+
+  /** 切了击中样式后，就在画面正中那颗星上试炸一下 */
+  function previewHit() {
+    let best = null;
+    let bestD = Infinity;
+    for (const point of points) {
+      const p = lastPos.get(point.id);
+      if (!p) continue;
+      const d = Math.hypot(p.x - innerWidth / 2, p.y - innerHeight / 2);
+      if (d < bestD) { bestD = d; best = point; }
+    }
+    if (best) hitNode(best);
+  }
+
+  for (const item of FX_LIST) {
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.dataset.fx = item.id;
+    chip.title = item.name;
+    const dot = document.createElement('i');
+    dot.style.background = `rgb(${hex2rgb(item.pal[2]).join(',')})`;
+    dot.style.boxShadow = `0 0 7px rgb(${hex2rgb(item.pal[0]).join(',')})`;
+    const label = document.createElement('span');
+    label.textContent = item.name;
+    chip.append(dot, label);
+    chip.addEventListener('click', (event) => {
+      event.stopPropagation();
+      applyFX(item);
+    });
+    fxGrid.append(chip);
+  }
+
+  for (const item of HIT_LIST) {
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.dataset.fx = item.id;
+    chip.title = item.hint || item.name;
+    const dot = document.createElement('i');
+    dot.style.background = 'rgb(150,190,255)';
+    dot.style.boxShadow = '0 0 7px rgba(150,190,255,.9)';
+    const label = document.createElement('span');
+    label.textContent = item.name;
+    chip.append(dot, label);
+    chip.addEventListener('click', (event) => {
+      event.stopPropagation();
+      hitFx = item;
+      document.getElementById('hitNow').textContent = item.name;
+      markChips(hitGrid, item.id);
+      previewHit();
+    });
+    hitGrid.append(chip);
+  }
+  markChips(hitGrid, hitFx.id);
+
+  function openPanel(which) {
+    const showFx = which === 'fx' && !fxPanel.classList.contains('on');
+    const showHit = which === 'hit' && !hitPanel.classList.contains('on');
+    fxPanel.classList.toggle('on', showFx);
+    hitPanel.classList.toggle('on', showHit);
+    btnFX.classList.toggle('on', showFx);
+    btnHitFX.classList.toggle('on', showHit);
+    if (showHit) previewHit();
+  }
+  btnFX.addEventListener('click', (event) => { event.stopPropagation(); openPanel('fx'); });
+  btnHitFX.addEventListener('click', (event) => { event.stopPropagation(); openPanel('hit'); });
+  applyFX(FX_LIST[0]);
+
+  // ---- 网易云外链：Lost and Found (Slowed) - XdrianGM ----
+  // 外链播放器在 DOM 里出声，但被 CSS 挪到屏幕外，看不见也点不到
+  const BGM_ID = '2105615378';
+  const BGM_TITLE = 'Lost and Found (Slowed) - XdrianGM';
+  const bgmFrame = document.getElementById('bgm');
+  const btnMusic = document.getElementById('btnMusic');
+  const elToast = document.getElementById('toast');
+  let bgmAudio = null;
+  let bgmOn = false;
+  let bgmUseFrame = false;
+  let toastTimer = 0;
+
+  function toast(text) {
+    elToast.textContent = text;
+    elToast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => elToast.classList.remove('on'), 2800);
+  }
+
+  function bgmFramePlay(on) {
+    bgmFrame.src = `https://music.163.com/outchain/player?type=2&id=${BGM_ID}&auto=${on ? 1 : 0}&height=66`;
+  }
+
+  function startBGM() {
+    if (bgmOn) return;
+    bgmOn = true;
+    btnMusic.classList.add('on');
+    toast(`♪ ${BGM_TITLE}`);
+    if (bgmUseFrame) { bgmFramePlay(true); return; }
+    if (!bgmAudio) {
+      const a = new Audio(`https://music.163.com/song/media/outer/url?id=${BGM_ID}.mp3`);
+      a.loop = true;
+      a.volume = 0.6;
+      a.preload = 'auto';
+      bgmAudio = a;
+      a.addEventListener('error', () => {
+        bgmAudio = null;
+        bgmUseFrame = true;
+        bgmFramePlay(true);
+      }, { once: true });
+    }
+    bgmAudio.play().catch((error) => {
+      if (error && error.name === 'NotAllowedError') {
+        // 浏览器拦了自动播放：留着这个元素，等下一次点击再放
+        bgmOn = false;
+        btnMusic.classList.remove('on');
+        toast('浏览器拦了自动播放，点右下 ♪ 再放一次');
+        return;
+      }
+      bgmAudio = null;
+      bgmUseFrame = true;
+      bgmFramePlay(true);
+    });
+  }
+
+  function stopBGM() {
+    bgmOn = false;
+    btnMusic.classList.remove('on');
+    if (bgmAudio) bgmAudio.pause();
+    if (bgmUseFrame) bgmFramePlay(false);
+  }
+
+  btnMusic.addEventListener('click', (event) => {
+    event.stopPropagation();
+    if (bgmOn) stopBGM(); else startBGM();
+  });
+
+  document.getElementById('btnFocus').addEventListener('click', (event) => {
+    onlyFocus = !onlyFocus;
+    event.currentTarget.classList.toggle('on', onlyFocus);
+  });
+  document.getElementById('btnLabels').addEventListener('click', (event) => {
+    showLabels = !showLabels;
+    event.currentTarget.classList.toggle('on', showLabels);
+  });
+  document.getElementById('btnRecent').addEventListener('click', (event) => {
+    const on = !event.currentTarget.classList.contains('on');
+    event.currentTarget.classList.toggle('on', on);
+    if (on && points.length > 300) {
+      points = points.slice(-300);
+      layout(points);
+      rebuildFolders();
+      const ids = new Set(points.map((p) => p.id));
+      edges = edges.filter((e) => ids.has(e.a) && ids.has(e.b));
+    } else if (on === false) {
+      load(false);
+    }
+  });
+  document.getElementById('btnReset').addEventListener('click', () => { cam = { ...CAM_DEFAULT }; });
+
+  window.addEventListener('resize', resize);
+  resize();
+  load(true);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
