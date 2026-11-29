@@ -73,7 +73,7 @@ EXCLUDE_SESSION_IDS = {
     'a66ddbf5-01a2-480b-8b10-f02333395cab',
     '2119474978046615552',
 }
-EXCLUDE_RE = re.compile(r'龟头|渗液|荨麻疹|pornhub|porn|PornHub')
+EXCLUDE_RE = re.compile(r'龟头|荨麻疹|pornhub|porn|PornHub')
 
 
 def scrub_diary(text):
