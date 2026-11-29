@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>记忆海 · Memory Sea</title>
+<meta http-equiv="refresh" content="0; url=workbuddy-sea-AutoView-withoutJson.html">
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+    background: radial-gradient(circle at 50% 42%, #16223c 0%, #080b13 62%, #04060a 100%);
+    color: #cfd6e4; font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    text-align: center; padding: 24px;
+  }
+  h1 { font-size: 20px; font-weight: 600; letter-spacing: .22em; margin: 0; color: #e8eefc; }
+  p { margin: 0; font-size: 13px; color: #7d879b; letter-spacing: .04em; }
+  a { color: #8fb6ff; text-decoration: none; border-bottom: 1px solid rgba(143, 182, 255, .35); padding-bottom: 1px; }
+  a:hover { color: #b9d0ff; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #8fb6ff; box-shadow: 0 0 12px #8fb6ff; animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .dot { animation: none; opacity: .8; } }
+</style>
+</head>
+<body>
+  <div class="dot"></div>
+  <h1>记忆海</h1>
+  <p>正在进入遨游 · 登录行星 …</p>
+  <p><a href="workbuddy-sea-AutoView-withoutJson.html">没有自动跳转？点这里</a></p>
+  <p style="font-size:12px;color:#5d6679">想听背景音乐，先点一下画面</p>
+  <script>location.replace('workbuddy-sea-AutoView-withoutJson.html' + location.search + location.hash);</script>
+</body>
+</html>
