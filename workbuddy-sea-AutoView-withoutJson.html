@@ -923,7 +923,9 @@
   async function load(rebuild) {
     try {
       if (rebuild) await fetch('/api/rebuild', { method: 'POST' });
-      const res = await fetch(SCENE_URL, { cache: 'no-store' });
+      // no-cache：每次都带 ETag 回源校验，没变就吃 304（只几百字节），变了立刻拿新的。
+      // 不用 no-store —— 它绕不过 CDN 边缘缓存（实测仍 HIT），却每次重下 1.6MB。
+      const res = await fetch(SCENE_URL, { cache: 'no-cache' });
       if (!res.ok) throw new Error('HTTP ' + res.status + ' · ' + SCENE_URL);
       applyScene(await res.json());
     } catch (error) {
