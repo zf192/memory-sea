@@ -483,6 +483,12 @@
   const detail = document.getElementById('detail');
 
   const KIND_LABEL = { event: '对话', feeling: '心情', fact: '产物', plan: '约定', conclusion: '对话主线' };
+  // 概念星云之类的外部数据可以自带 kindLabel / timeLabel / source.type，详情面板按这些显示
+  const SOURCE_LABEL = {
+    diary: '那天我写的回顾', longterm: '来自会话标题或产物索引', message: '来自当时的对话',
+    axiom: '第一性原理 · 不可再分', principle: '由公理直接推出', mechanism: '机制 / 中间层推演',
+    evidence: '证据 · 数据 · 实例', instance: '实例 · 术语 · 参数', reference: '外部引用',
+  };
   const KIND_COLOR = {
     event: [150, 190, 255], feeling: [255, 160, 210], fact: [130, 230, 200],
     plan: [255, 210, 140], conclusion: [190, 165, 255],
@@ -1146,11 +1152,45 @@
     edges = (data.edges || []).filter((e) => byId.has(e.a) && byId.has(e.b));
     const s = data.stats || {};
     const span = s.span ? Math.max(1, Math.round((s.span.to - s.span.from) / 86400000)) : 0;
+    // 概念星云这类数据没有真实时间，只有「第 k 层」：那就显示层级，不硬凑一个跨度
+    const levels = points.map((p) => (p.timeLabel || '').match(/第\s*(\d+)\s*层/)).filter(Boolean).map((m) => Number(m[1]));
+    const levelMax = levels.length ? Math.max(...levels) : 0;
     // 自己拼的 json 未必带 stats：缺了就按真实点数 / 线数 / 焦点数兜底，别显示成 0
     elStats.innerHTML = [
       `点 <b>${Number(s.total) || points.length}</b>`, `线 <b>${Number(s.edges) || edges.length}</b>`,
-      `跨度 <b>${span}</b> 天`, `焦点 <b>${Number(s.focusCount) || focus.size}</b>`,
+      levelMax ? `层级 <b>${levelMax}</b>` : `跨度 <b>${span}</b> 天`,
+      `焦点 <b>${Number(s.focusCount) || focus.size}</b>`,
     ].join('<span style="color:#2a3245"> | </span>');
+    applySceneLabels(data);
+  }
+
+  // 标题与图例跟着数据走：概念星云不该自称「记忆海 · 对话主线」，换回记忆海时要能还原
+  const DEFAULT_TITLE = (document.querySelector('#top h1') || {}).textContent || '记忆海';
+  const DEFAULT_SUB = (document.querySelector('#top .sub') || {}).textContent || '';
+  function applySceneLabels(data) {
+    const concept = points.some((p) => p.kindLabel);
+    const h1 = document.querySelector('#top h1');
+    if (h1) h1.textContent = concept && data.name ? data.name : DEFAULT_TITLE;
+    const sub = document.querySelector('#top .sub');
+    if (sub) sub.textContent = concept && data.subtitle ? data.subtitle : DEFAULT_SUB;
+    const labelOf = (kind, fallback) => {
+      const hit = points.find((p) => p.kind === kind && p.kindLabel);
+      return hit ? hit.kindLabel : fallback;
+    };
+    const setLegend = (id, text) => {
+      const swatch = document.getElementById(id);
+      const span = swatch && swatch.parentElement;
+      if (!span) return;
+      [...span.childNodes].forEach((n) => { if (n.nodeType === 3) n.textContent = ''; });
+      span.appendChild(document.createTextNode(' ' + text));
+    };
+    setLegend('lgMain', `${labelOf('conclusion', '对话主线')} · 恒星`);
+    setLegend('lgEvent', `${labelOf('event', '对话')} · 行星`);
+    setLegend('lgFact', `${labelOf('fact', '产物')} · 卫星`);
+    const diaryLegend = document.getElementById('lgDiary');
+    if (diaryLegend && diaryLegend.parentElement) {
+      diaryLegend.parentElement.style.display = points.some((p) => p.diary) ? '' : 'none';
+    }
   }
 
   // ---- 场景数据外置：读同目录的 data/scene.json ----
@@ -1544,7 +1584,9 @@
         const fade = (flight.mode === 'orbit' ? 0.5 : 0.9) * stationK;
         alpha = inner ? Math.min(0.62, alpha * (1 + 0.95 * stationK)) : alpha * (1 - fade);
       }
-      ctx.strokeStyle = edge.kind === 'topic'
+      // 结构边（同主题 / 推导）用主题色挑亮；证据、词面、时序这类弱边压成灰
+      const structural = edge.kind === 'topic' || edge.kind === 'derive';
+      ctx.strokeStyle = structural
         ? `rgba(${edgeRGB},${alpha})`
         : `rgba(190,205,235,${alpha * 0.78})`;
       ctx.beginPath();
@@ -3564,15 +3606,16 @@
   function showDetail(point) {
     if (!point) { detail.classList.remove('on'); return; }
     detail.classList.add('on');
-    document.getElementById('dKind').textContent = point.diary ? `日记 · ${point.diary.date}` : (KIND_LABEL[point.kind] || point.kind);
+    document.getElementById('dKind').textContent = point.diary ? `日记 · ${point.diary.date}` : (point.kindLabel || KIND_LABEL[point.kind] || point.kind);
     document.getElementById('dText').textContent = point.full || point.text;
     const when = new Date(point.t);
-    document.getElementById('dTime').textContent = `${when.getMonth() + 1}/${when.getDate()} ${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}`;
+    document.getElementById('dTime').textContent = point.timeLabel ||
+      `${when.getMonth() + 1}/${when.getDate()} ${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}`;
     document.getElementById('dTopic').textContent = point.folder && point.kind === 'fact'
       ? `${point.cloud || '未归档'} 星体 · 文件夹 ${point.folder}`
       : `${point.cloud || point.cluster || point.topic} 星体`;
     document.getElementById('dChain').textContent = chainOf(point);
-    document.getElementById('dSource').textContent = point.source?.type === 'diary' ? '那天我写的回顾' : (point.source?.type === 'longterm' ? '来自会话标题或产物索引' : '来自当时的对话');
+    document.getElementById('dSource').textContent = SOURCE_LABEL[point.source?.type] || '来自当时的对话';
     document.getElementById('dTags').innerHTML = (point.keywords || []).map((k) => `<span>${k}</span>`).join('');
   }
 

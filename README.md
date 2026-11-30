@@ -26,6 +26,20 @@
 
 `scene.json` 只要求一个形状：`{ points: [...] }`（顶层直接给一个点数组也认）。`stats` 缺了会按真实点数 / 线数兜底。
 
+## 概念星云（`datastore/`）
+
+同一套渲染契约不只画记忆。把概念 / 领域 / 事物按第一性原理拆开，也能做成一团可遨游的星云：
+
+```bash
+node scripts/nebula-build.mjs datastore/_src/first-principles.spec.json   # 提纲 → 渲染契约
+node scripts/validate-nebula.mjs datastore/first-principles.json         # 校验
+python -m http.server 8123                                               # 打开下面这条
+# http://127.0.0.1:8123/workbuddy-sea-AutoView-withoutJson.html?scene=datastore/first-principles.json
+```
+
+映射：地基命题 = 恒星、推出的机制 = 行星、实例与参数 = 卫星，一条推导链 = 一个恒星系，一个维度 = 一团星云。页面对这类数据会自动换掉标题、副标题、图例和「跨度 → 层级」，详情里显示 `kindLabel / timeLabel / full`。
+写法与质量标准见技能 `concept-nebula`（`~/.workbuddy/skills/concept-nebula/SKILL.md`），目录说明见 `datastore/README.md`。
+
 ## 30 秒跑起来
 
 ```bash

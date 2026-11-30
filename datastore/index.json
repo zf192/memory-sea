@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "note": "概念星云目录。每份 json 都能直接拖进 workbuddy-sea-AutoView-withoutJson.html，或用它前面的 ?scene= 打开。",
+  "items": [
+    {
+      "slug": "first-principles",
+      "name": "第一性原理 · 概念星云",
+      "subject": "亚里士多德的第一性原理",
+      "clusters": 4,
+      "points": 70,
+      "edges": 102,
+      "builtAt": "2026-12-01",
+      "summary": "四团：存在论地基（实体 / 质料形式 / 潜能现实）· 认识论路径（归纳 / 直观 / 辩证）· 推理结构（四因 / 三段论 / 证明）· 现代回声（还原 / 涌现 / 误用）。地基是「实体自存」与「前提不可自证」。",
+      "spec": "_src/first-principles.spec.json"
+    }
+  ]
+}
