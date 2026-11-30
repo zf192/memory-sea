@@ -158,9 +158,12 @@
   body[data-my] { font-family: "Microsoft YaHei", "微软雅黑", "PingFang SC",
                   "Segoe UI", system-ui, sans-serif;
                   -webkit-font-smoothing: antialiased; }
-  /* iOS 的「材质」：半透明 + 强模糊 + 顶边一道细高光 */
-  body[data-my] .hud { background: var(--my-surface); border: 1px solid var(--my-line);
-    border-radius: var(--my-radius); box-shadow: 0 22px 56px rgba(0, 0, 0, .46), 0 1px 0 rgba(255, 255, 255, .055) inset;
+  /* iOS 的「材质」：半透明 + 强模糊；边界只靠阴影分层，不用描边（flat 2.0） */
+  body[data-my] .hud { background: var(--my-surface); border: 0;
+    border-radius: var(--my-radius);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .16),
+                0 20px 48px -18px rgba(0, 0, 0, .58),
+                0 1px 0 rgba(255, 255, 255, .05) inset;
     backdrop-filter: blur(var(--my-blur)) saturate(180%); -webkit-backdrop-filter: blur(var(--my-blur)) saturate(180%); }
 
   body[data-my] #top h1 { color: var(--my-accent); letter-spacing: .1em; font-weight: 650;
@@ -171,16 +174,18 @@
   body[data-my] #top .legend { color: var(--my-dim); }
 
   body[data-my] #searchInput { background: var(--my-soft); color: var(--my-text);
-    border: 1px solid transparent; border-radius: 12px; padding: 7px 11px 7px 28px;
+    border: 0; border-radius: 12px; padding: 7px 11px 7px 28px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .16) inset;
     transition: background .24s var(--my-spring), box-shadow .24s var(--my-spring); }
   body[data-my] #searchInput::placeholder { color: var(--my-dim); }
-  body[data-my] #searchInput:focus { background: var(--my-soft2); border-color: transparent;
-    box-shadow: 0 0 0 3px var(--my-soft2); }
+  body[data-my] #searchInput:focus { background: var(--my-soft2);
+    box-shadow: 0 0 0 3px var(--my-soft2), 0 1px 2px rgba(0, 0, 0, .14) inset; }
   body[data-my] #searchWrap .mag,
   body[data-my] #searchWrap .mag::after { border-color: var(--my-dim); background-color: var(--my-dim); }
   body[data-my] #searchWrap .mag { background: transparent; }
-  body[data-my] #searchList { background: var(--my-surface-solid); border: 1px solid var(--my-line);
-    border-radius: 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); }
+  body[data-my] #searchList { background: var(--my-surface-solid); border: 0;
+    border-radius: 16px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .30), 0 18px 46px -12px rgba(0, 0, 0, .62); }
   body[data-my] #searchList .item { border-radius: 10px; }
   body[data-my] #searchList .item:hover,
   body[data-my] #searchList .item.sel { background: var(--my-soft2); }
@@ -195,23 +200,26 @@
   body[data-my] #detail .row { color: var(--my-dim); }
   body[data-my] #detail .tags span { background: var(--my-soft2); color: var(--my-accent); border-radius: 999px; }
 
-  /* 按钮：Material You 的「填充色调」按钮 + iOS 的按压缩放 */
+  /* 按钮：Material You 的填充色块；边界靠投影，不画描边（flat 2.0） */
   body[data-my] #tools button,
-  body[data-my] #side button { background: var(--my-soft); color: var(--my-text); border: 1px solid transparent;
+  body[data-my] #side button { background: var(--my-soft); color: var(--my-text); border: 0;
     border-radius: 999px; padding: 6px 14px; font-weight: 500;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 2px 6px -1px rgba(0, 0, 0, .38);
     transition: background .22s var(--my-spring), color .22s var(--my-spring),
                 transform .18s var(--my-spring), box-shadow .22s var(--my-spring); }
   body[data-my] #tools button:hover,
-  body[data-my] #side button:hover { background: var(--my-soft2); }
+  body[data-my] #side button:hover { background: var(--my-soft2);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 6px 14px -4px rgba(0, 0, 0, .48); }
   body[data-my] #tools button:active,
-  body[data-my] #side button:active { transform: scale(.955); }
+  body[data-my] #side button:active { transform: scale(.955);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .28) inset; }
   body[data-my] #tools button.on,
   body[data-my] #side button.on { background: var(--my-accent); color: var(--my-ink);
-    box-shadow: 0 6px 18px var(--my-glow); }
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .16), 0 8px 20px -5px var(--my-glow); }
   body[data-my] #tools button.fly,
   body[data-my] #side button.fx,
   body[data-my] #side button.hitfx,
-  body[data-my] #side button.music { background: var(--my-soft); color: var(--my-accent); border-color: transparent; }
+  body[data-my] #side button.music { background: var(--my-soft); color: var(--my-accent); }
   body[data-my] #tools button.fly:hover,
   body[data-my] #side button.fx:hover,
   body[data-my] #side button.hitfx:hover,
@@ -219,41 +227,56 @@
   body[data-my] #tools button.fly.on,
   body[data-my] #side button.fx.on,
   body[data-my] #side button.hitfx.on,
-  body[data-my] #side button.music.on { background: var(--my-accent); color: var(--my-ink); }
+  body[data-my] #side button.music.on { background: var(--my-accent); color: var(--my-ink);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .16), 0 8px 20px -5px var(--my-glow); }
 
-  /* 站序做成 iOS 分段控件 */
-  body[data-my] #tools .ordgrp { border-left-color: var(--my-line); background: var(--my-soft);
-    border-radius: 999px; padding: 2px 3px; gap: 2px; }
+  /* 站序做成 iOS 分段控件：凹槽用内阴影，浮动块用外阴影 */
+  body[data-my] #tools .ordgrp { border-left: 0; background: var(--my-soft);
+    border-radius: 999px; padding: 2px 3px; gap: 2px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .16) inset; }
   body[data-my] #tools .ordgrp b { color: var(--my-dim); }
   body[data-my] #tools .ordgrp button.ord { background: transparent; color: var(--my-dim);
-    border-radius: 999px; border-color: transparent; }
+    border-radius: 999px; border: 0; box-shadow: none; }
   body[data-my] #tools .ordgrp button.ord.on { background: var(--my-surface-solid); color: var(--my-accent);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .28), 0 4px 12px -4px rgba(0, 0, 0, .45); }
   body[data-my] #tools .speed { color: var(--my-dim); }
   body[data-my] #tools .speed input { accent-color: var(--my-accent); }
   body[data-my] #tools .speed b { color: var(--my-text); font-variant-numeric: tabular-nums; }
-  body[data-my] #tools .sep { background: var(--my-line); }
+  body[data-my] #tools .sep { background: transparent; }
 
   body[data-my] #flight .fhead { color: var(--my-accent); }
   body[data-my] #flight .fhead #fStep,
   body[data-my] #flight .fnow { color: var(--my-dim); }
   body[data-my] #flight .fhead button { background: var(--my-soft); color: var(--my-text);
-    border-radius: 999px; border-color: transparent; padding: 3px 12px; }
-  body[data-my] #flight .fhead button.paused { background: var(--my-accent); color: var(--my-ink); border-color: transparent; }
-  body[data-my] #flight .fbar { background: var(--my-soft2); height: 3px; border-radius: 999px; }
+    border-radius: 999px; border: 0; padding: 3px 12px;
+    box-shadow: 0 1px 1.5px rgba(0, 0, 0, .18), 0 3px 9px -4px rgba(0, 0, 0, .32); }
+  body[data-my] #flight .fhead button.paused { background: var(--my-accent); color: var(--my-ink);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .16), 0 8px 20px -5px var(--my-glow); }
+  body[data-my] #flight .fbar { background: var(--my-soft); height: 3px; border-radius: 999px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .18) inset; }
   body[data-my] #flight .fbar i { background: var(--my-accent); box-shadow: 0 0 10px var(--my-glow); }
 
   body[data-my] #hint { color: var(--my-dim); }
-  body[data-my] #toast { background: var(--my-surface-solid); border-color: var(--my-line);
-    color: var(--my-text); box-shadow: 0 16px 40px rgba(0, 0, 0, .45); }
+  body[data-my] #toast { background: var(--my-surface-solid); border: 0;
+    color: var(--my-text);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .28), 0 16px 40px -10px rgba(0, 0, 0, .58); }
   body[data-my] #uiEdge::before { background: linear-gradient(90deg, transparent, var(--my-accent), transparent); }
   body[data-my] #uiEdge::after { color: var(--my-dim); }
   body[data-my] .fxpanel .chip { background: var(--my-soft); color: var(--my-text);
-    border-color: transparent; border-radius: 999px; transition: background .2s var(--my-spring), transform .16s var(--my-spring); }
-  body[data-my] .fxpanel .chip:hover { background: var(--my-soft2); color: var(--my-text); }
+    border: 0; border-radius: 999px;
+    box-shadow: 0 1px 1.5px rgba(0, 0, 0, .16), 0 3px 8px -4px rgba(0, 0, 0, .30);
+    transition: background .2s var(--my-spring), transform .16s var(--my-spring),
+                box-shadow .2s var(--my-spring); }
+  body[data-my] .fxpanel .chip:hover { background: var(--my-soft2); color: var(--my-text);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .20), 0 7px 16px -6px rgba(0, 0, 0, .40); }
   body[data-my] .fxpanel .chip:active { transform: scale(.96); }
-  body[data-my] .fxpanel .chip.on { background: var(--my-accent); color: var(--my-ink); border-color: transparent; }
-  body[data-my] .fxpanel .fxhead { color: var(--my-accent); }
+  /* 用 id 提高优先级：#hitPanel / #fxPanel 的原规则优先级高于 .fxpanel，
+     不加 id 的话选中块还会是旧的青色，跟主题色打架 */
+  body[data-my] #fxPanel .chip.on,
+  body[data-my] #hitPanel .chip.on { background: var(--my-accent); color: var(--my-ink);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .16), 0 7px 18px -5px var(--my-glow); }
+  body[data-my] #fxPanel .fxhead,
+  body[data-my] #hitPanel .fxhead { color: var(--my-accent); }
   body[data-my] .fxpanel .fxhead .now { color: var(--my-dim); }
   body[data-my] .fxpanel .fxhead .cnt { color: var(--my-dim); opacity: .7; }
 
@@ -277,32 +300,43 @@
     color: var(--my-dim, #8e9ab5); text-transform: uppercase; }
   #myGrid .mygroup:first-child { margin-top: 0; }
   #myGrid .mygroup::after { content: ''; flex: 1; height: 1px;
-    background: var(--my-line, rgba(120, 160, 255, .18)); }
+    background: linear-gradient(90deg, var(--my-line, rgba(120, 160, 255, .18)), transparent 72%); }
   #myGrid::-webkit-scrollbar { width: 6px; }
   #myGrid::-webkit-scrollbar-track { background: transparent; }
   #myGrid::-webkit-scrollbar-thumb { background: var(--my-line, rgba(120, 160, 255, .18));
     border-radius: 999px; }
   .mycard { display: flex; flex-direction: column; gap: 5px; padding: 8px 8px 7px; cursor: pointer;
-            background: rgba(255, 255, 255, .05); border: 1px solid transparent; border-radius: 14px;
+            background: rgba(255, 255, 255, .07); border: 0; border-radius: 14px;
             text-align: left; color: var(--my-text); font-family: inherit; min-width: 0;
+            box-shadow: 0 1px 0 rgba(255, 255, 255, .045) inset,
+                        0 1px 2px rgba(0, 0, 0, .18), 0 4px 12px -6px rgba(0, 0, 0, .38);
             transition: transform .18s var(--my-spring), background .22s var(--my-spring), box-shadow .22s var(--my-spring); }
-  .mycard:hover { background: rgba(255, 255, 255, .1); }
+  .mycard:hover { background: rgba(255, 255, 255, .10);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .18), 0 10px 22px -8px rgba(0, 0, 0, .45); }
   .mycard:active { transform: scale(.96); }
-  .mycard.on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset, 0 8px 22px rgba(0, 0, 0, .35); }
+  /* 选中：不画描边，整块换成主色实心 + 辉光抬升（Material You 的 tonal 选中） */
+  .mycard.on { background: var(--my-accent, rgba(255, 255, 255, .18)); color: var(--my-ink, #10131a);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .22), 0 12px 26px -8px var(--my-glow, rgba(0, 0, 0, .45)); }
   .mycard .myswatch { display: flex; gap: 3px; }
   .mycard .myswatch i { width: 14px; height: 14px; border-radius: 5.5px; display: block;
                         box-shadow: 0 0 0 .5px rgba(0, 0, 0, .35) inset; }
   .mycard .myname { font-size: 12px; font-weight: 600; letter-spacing: .01em; line-height: 1.25; white-space: nowrap; }
   .mycard .myen { font-size: 8.5px; line-height: 1.2; color: var(--my-dim); letter-spacing: .05em; text-transform: uppercase;
                   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mycard.on .myname { color: var(--c); }
+  .mycard.on .myname { color: var(--my-ink, #10131a); font-weight: 700; }
+  .mycard.on .myen { color: var(--my-ink, #10131a); opacity: .62; }
+  .mycard.on .myswatch i { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .28) inset; }
   #myPanel .myfoot { margin-top: 10px; font-size: 10.5px; color: var(--my-dim); opacity: .75; letter-spacing: .03em; }
 
   #side button.my { background: rgba(255, 255, 255, .08); color: #cfd6e4; border-color: rgba(255, 255, 255, .16);
                     font-weight: 700; letter-spacing: .12em; }
   #side button.my.on { background: linear-gradient(135deg, #a8c7fa, #d0bcff 55%, #ffb4a8); color: #10131a; border-color: transparent; }
-  #side button.my.open { box-shadow: 0 0 0 2px rgba(255, 255, 255, .24); }
-  body[data-my] #side button.my.open { box-shadow: 0 0 0 2px var(--my-soft2); }
+  /* 展开态也不描环，改用投影把它「抬」起来 */
+  #side button.my.open { box-shadow: 0 2px 6px rgba(0, 0, 0, .24), 0 12px 26px -6px rgba(0, 0, 0, .5);
+                         transform: translateY(-1px); }
+  body[data-my] #side button.my.open { box-shadow: 0 2px 6px rgba(0, 0, 0, .22), 0 12px 28px -6px var(--my-glow);
+                                       transform: translateY(-1px); }
 
   @media (max-width: 640px) {
     #myPanel { left: 12px; right: 12px; width: auto; top: auto; bottom: 12px; max-height: 78vh;
@@ -3780,9 +3814,10 @@
       myRoot.setProperty('--my-accent', theme.accent);
       myRoot.setProperty('--my-ink', theme.ink);
       myRoot.setProperty('--my-line', rgbaOf(theme.accent, .18));
-      myRoot.setProperty('--my-soft', rgbaOf(theme.accent, .12));
-      myRoot.setProperty('--my-soft2', rgbaOf(theme.accent, .24));
-      myRoot.setProperty('--my-glow', rgbaOf(theme.accent, .3));
+      // 没有描边了，填充就得担起「这块是可点的」这件事，所以底色比原来高一档
+      myRoot.setProperty('--my-soft', rgbaOf(theme.accent, .17));
+      myRoot.setProperty('--my-soft2', rgbaOf(theme.accent, .31));
+      myRoot.setProperty('--my-glow', rgbaOf(theme.accent, .34));
       myTint.style.background = theme.tint;
       myTint.style.opacity = String(theme.tintA);
       myNow.textContent = theme.name;
