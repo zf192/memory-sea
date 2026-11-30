@@ -8,6 +8,24 @@
 - 数据层是三个纯函数模块，能单独拿走接进任何 Node / 浏览器项目
 - 自带演示数据，`npm start` 就能看
 
+## 在线版 / 换一份自己的数据
+
+线上入口：<https://zf192.github.io/memory-sea/workbuddy-sea-AutoView-withoutJson.html>
+（`https://zf192.github.io/memory-sea/` 会自动跳过去。）
+
+页面上的数据默认读同目录的 `data/scene.json`。**别人拿着自己的 `scene.json` 也能用同一页看自己的海**，四条路任选：
+
+| 怎么给数据 | 做法 | 说明 |
+|---|---|---|
+| 拖文件 | 把自己的 `scene.json` 拖进窗口 | 浏览器本地读盘（`file.text()`），不过服务器、不受同源限制；≤64MB；只认 `.json` |
+| 拖链接 | 把一个能直接下到 json 的链接拖进窗口 | 走 `fetch`，对方站点要允许跨域（`Access-Control-Allow-Origin`）；`raw.githubusercontent.com` 可以 |
+| URL 参数 | `…/workbuddy-sea-AutoView-withoutJson.html?scene=https://…/scene.json` | 适合发给别人：点开就是他那份数据 |
+| 本地文件 | `file://` 双击打开时点「选择 scene.json」 | 双击打开时浏览器不许脚本读本地文件，所以退化成手动选 |
+
+拖进去的那份会存进 IndexedDB：刷新、关标签页再回来还在，左上角标题下会出现一枚 `文件名 · N 点` 的小标签，点它一下即换回内置数据（存档一起清掉）。数据始终只在你自己的浏览器里，不会上传到任何地方。
+
+`scene.json` 只要求一个形状：`{ points: [...] }`（顶层直接给一个点数组也认）。`stats` 缺了会按真实点数 / 线数兜底。
+
 ## 30 秒跑起来
 
 ```bash

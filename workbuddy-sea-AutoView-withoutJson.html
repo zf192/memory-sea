@@ -144,6 +144,30 @@
   body.noui.edge #uiEdge { opacity: 1; }
   #error { position: fixed; inset: 0; display: none; place-items: center; z-index: 5; color: #ff9a9a; font-size: 14px; }
 
+  /* ---- 拖入 scene.json：落地区 + 当前数据来源标签 ---- */
+  #dropMask { position: fixed; inset: 0; z-index: 6; display: none; place-items: center;
+              background: rgba(6, 10, 20, .5); backdrop-filter: blur(7px) saturate(140%); }
+  #dropMask.on { display: grid; }
+  #dropMask .box { padding: 26px 38px; border-radius: 20px; text-align: center;
+                   background: rgba(22, 32, 54, .95); color: #e6eeff; font-size: 14px; letter-spacing: .02em;
+                   box-shadow: 0 26px 70px -18px rgba(0, 0, 0, .8), 0 0 0 1px rgba(150, 190, 255, .12) inset; }
+  #dropMask .box b { display: block; font-size: 15px; margin-bottom: 6px; color: #fff; }
+  #dropMask .box span { color: #93a6c8; font-size: 12px; }
+  #sceneTag { display: none; align-items: center; gap: 8px; margin-top: 9px; width: fit-content;
+              padding: 4px 10px 4px 12px; border-radius: 999px; font-size: 11px; letter-spacing: .02em;
+              color: #cfe0ff; background: rgba(70, 120, 230, .18); cursor: pointer; user-select: none;
+              box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 6px 18px -8px rgba(0, 0, 0, .7); }
+  #sceneTag.on { display: inline-flex; }
+  #sceneTag i { font-style: normal; opacity: .5; }
+  #sceneTag:hover { background: rgba(80, 135, 245, .3); color: #fff; }
+  body[data-my] #dropMask .box { background: var(--my-surface-solid); color: var(--my-text); border: 0;
+                                 box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 26px 60px -20px rgba(0,0,0,.65); }
+  body[data-my] #dropMask .box b { color: var(--my-text); }
+  body[data-my] #dropMask .box span { color: var(--my-dim); }
+  body[data-my] #sceneTag { background: var(--my-soft); color: var(--my-accent); border: 0;
+                            box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 2px 8px -2px rgba(0,0,0,.4); }
+  body[data-my] #sceneTag:hover { background: var(--my-soft2); }
+
   /* ============ MY：Material You 色调 × iOS 交互语言 ============ */
   :root {
     --my-radius: 20px;
@@ -363,6 +387,7 @@
   <h1>WORKBUDDY 记忆海</h1>
   <div class="sub">每一次对话、每一个产物、每一天，都沉在这片海里</div>
   <div class="stats" id="stats"></div>
+  <div id="sceneTag" title="当前用的是你自己拖进来的 scene.json，点一下换回内置数据"><b id="sceneTagName">自定义场景</b><i>换回内置 ✕</i></div>
   <div class="legend">
     <span><i id="lgMain" style="background:rgb(190,165,255)"></i>对话主线 · 恒星</span>
     <span><i id="lgEvent" style="background:rgb(150,190,255)"></i>对话 · 行星</span>
@@ -443,8 +468,9 @@
 
 <iframe id="bgm" title="网易云音乐外链播放器" allow="autoplay" scrolling="no" frameborder="no"></iframe>
 <div id="toast"></div>
+<div id="dropMask"><div class="box"><b>松手，换这一份场景</b><span>只读你本机的文件，不上传 · 也可以拖一个 json 链接进来</span></div></div>
 
-<div id="hint">滚轮缩放 · 拖动旋转 · 点星看原文 · Esc 退出遨游 · U 界面（隐藏后移到最顶部唤出）/ L 连线</div>
+<div id="hint">滚轮缩放 · 拖动旋转 · 点星看原文 · 拖入你的 scene.json 换一份数据 · Esc 退出遨游 · U 界面（隐藏后移到最顶部唤出）/ L 连线</div>
 <div id="error"></div>
 
 <script>
@@ -1120,9 +1146,10 @@
     edges = (data.edges || []).filter((e) => byId.has(e.a) && byId.has(e.b));
     const s = data.stats || {};
     const span = s.span ? Math.max(1, Math.round((s.span.to - s.span.from) / 86400000)) : 0;
+    // 自己拼的 json 未必带 stats：缺了就按真实点数 / 线数 / 焦点数兜底，别显示成 0
     elStats.innerHTML = [
-      `点 <b>${s.total || 0}</b>`, `线 <b>${s.edges || edges.length}</b>`,
-      `跨度 <b>${span}</b> 天`, `焦点 <b>${s.focusCount || 0}</b>`,
+      `点 <b>${Number(s.total) || points.length}</b>`, `线 <b>${Number(s.edges) || edges.length}</b>`,
+      `跨度 <b>${span}</b> 天`, `焦点 <b>${Number(s.focusCount) || focus.size}</b>`,
     ].join('<span style="color:#2a3245"> | </span>');
   }
 
@@ -1132,22 +1159,41 @@
   const STATIC_SCENE = true;      // 静态数据，不做 60 秒轮询刷新
   let scenePicking = false;
 
-  function applyScene(data) {
-    if (!data || !data.ok || !Array.isArray(data.points)) throw new Error('数据文件格式不对（缺少 points）');
+  // 一份场景至少要满足这个形状才算能画：points 数组里有东西。
+  // 这里不再强制 ok:true —— 别人手写 / 别处导出的 json 未必带这个字段，光看形状就够了。
+  function normalizeScene(raw) {
+    let data = raw;
+    if (Array.isArray(data)) data = { points: data };   // 只给一个点数组也认
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('不是 JSON 对象');
+    if (!Array.isArray(data.points) || !data.points.length) throw new Error('缺少 points 数组，或者数组是空的');
+    return data;
+  }
+
+  function applyScene(raw, meta) {
+    const data = normalizeScene(raw);         // 先验形状：不合格就整份拒绝，当前画面原样留着
+    if (flight.mode) stopFlight();            // 换数据前先把上一趟飞行停掉，旧的 legs 全作废
+    planetResumeConv = '';
+    selected = null;
+    detail.classList.remove('on');
+    pulses.length = 0;
     ingest(data);
+    cam = { ...CAM_DEFAULT };                 // 放在 layout 之后：整片海的尺度刚被重算过
     lastFetch = Date.now();
     elError.style.display = 'none';
     elError.innerHTML = '';
+    setSceneSource(meta || null);
+    return data;
   }
 
   async function load(rebuild) {
     try {
       if (rebuild) await fetch('/api/rebuild', { method: 'POST' });
+      const url = sceneOverrideUrl || SCENE_URL;
       // no-cache：每次都带 ETag 回源校验，没变就吃 304（只几百字节），变了立刻拿新的。
       // 不用 no-store —— 它绕不过 CDN 边缘缓存（实测仍 HIT），却每次重下 1.6MB。
-      const res = await fetch(SCENE_URL, { cache: 'no-cache' });
-      if (!res.ok) throw new Error('HTTP ' + res.status + ' · ' + SCENE_URL);
-      applyScene(await res.json());
+      const res = await fetch(url, { cache: 'no-cache' });
+      if (!res.ok) throw new Error('HTTP ' + res.status + ' · ' + url);
+      applyScene(await res.json(), sceneOverrideUrl ? { kind: 'url', label: sceneOverrideUrl } : null);
     } catch (error) {
       showSceneError(error);
     }
@@ -1165,9 +1211,9 @@
       '<div style="font-size:15px;font-weight:600;color:#e9efff;margin-bottom:10px">读不到场景数据</div>' +
       '<div style="color:#93a2c0;margin-bottom:16px">这一版把数据拆到了同目录的 <b style="color:#dbe4f7">data/scene.json</b>。' +
       '用 file:// 双击打开时，浏览器不允许脚本读取本地文件，所以场景没进来。</div>' +
-      '<div style="margin-bottom:8px">① 点下面的按钮，选中 <b style="color:#dbe4f7">data/scene.json</b>，读进来就照常自动遨游。</div>' +
+      '<div style="margin-bottom:8px">① 把你的 <b style="color:#dbe4f7">scene.json</b> 直接拖到窗口里（或点下面的按钮选一个），读进来就照常自动遨游。</div>' +
       '<button id="pickScene" style="margin:4px 0 16px;padding:8px 18px;border:1px solid rgba(140,180,255,.45);' +
-      'border-radius:9px;background:rgba(60,110,220,.22);color:#e8efff;font-size:13px;cursor:pointer">选择 data/scene.json</button>' +
+      'border-radius:9px;background:rgba(60,110,220,.22);color:#e8efff;font-size:13px;cursor:pointer">选择 scene.json</button>' +
       '<div style="color:#93a2c0">② 或者用本地服务器打开：在该目录执行 <code style="color:#bcd0ee">python -m http.server 8080</code>，' +
       '再访问 <code style="color:#bcd0ee">http://localhost:8080/</code> 下的这个页面。</div>' +
       '<div style="margin-top:14px;color:#63718b;font-size:12px">' + String((error && error.message) || error).slice(0, 180) + '</div>';
@@ -1195,22 +1241,192 @@
     input.click();
   }
 
-  function readSceneFile(file) {
-    file.text().then((text) => {
-      applyScene(JSON.parse(text));
-      if (autoLoop) autoViewStart(0);   // 数据到位了，接着自动遨游
-    }).catch((error) => {
-      showSceneError(new Error(file.name + ' 解析失败：' + error.message));
-    });
+  // ---------- 外部场景导入：拖文件 / 拖链接 / ?scene=<url> / 刷新后还记得 ----------
+  // 拖进来的文件是 file.text() 本地读盘，不经过服务器、也不受同源限制，
+  // 所以在 github.io 这种纯静态页面上照样能用，而且文件只在你自己浏览器里，不会上传。
+  const SCENE_FILE_LIMIT = 64 * 1024 * 1024;      // 64MB，够放十几万个点
+  const elDropMask = document.getElementById('dropMask');
+  const elSceneTag = document.getElementById('sceneTag');
+  const elSceneTagName = document.getElementById('sceneTagName');
+  let sceneOverrideUrl = params.get('scene') || '';   // ?scene=https://…/scene.json（对方站点要允许跨域）
+  let sceneSource = null;                              // { kind:'file'|'url', label }
+  let dragDepth = 0;
+
+  function shortName(label) {
+    return String(label || '自定义场景').replace(/^.*[\\/]/, '').slice(0, 42);
   }
 
-  // 也支持把 json 直接拖进窗口
-  window.addEventListener('dragover', (event) => event.preventDefault());
-  window.addEventListener('drop', (event) => {
-    const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
-    if (!file) return;
+  function setSceneSource(meta) {
+    sceneSource = meta || null;
+    const custom = !!(meta && meta.kind !== 'builtin');
+    elSceneTag.classList.toggle('on', custom);
+    if (!custom) return;
+    elSceneTagName.textContent = `${shortName(meta.label)} · ${points.length} 点`;
+    elSceneTag.title = (meta.kind === 'url' ? `数据来自 ${meta.label}` : `数据来自你拖入的 ${shortName(meta.label)}`) +
+      '，点一下换回内置的 data/scene.json';
+  }
+
+  // 拖进来的这份存进 IndexedDB：刷新、关标签页再回来都还在，不用每次重拖。
+  function idbOpen() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) { reject(new Error('这个浏览器不支持 IndexedDB')); return; }
+      const req = indexedDB.open('sea-scene', 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('IndexedDB 打不开'));
+    });
+  }
+  function idbSet(key, value) {
+    return idbOpen().then((db) => new Promise((resolve, reject) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(value, key);
+      tx.oncomplete = () => { db.close(); resolve(true); };
+      tx.onerror = () => { db.close(); reject(tx.error); };
+    }));
+  }
+  function idbGet(key) {
+    return idbOpen().then((db) => new Promise((resolve) => {
+      const tx = db.transaction('kv', 'readonly');
+      const req = tx.objectStore('kv').get(key);
+      req.onsuccess = () => { db.close(); resolve(req.result || null); };
+      req.onerror = () => { db.close(); resolve(null); };
+    })).catch(() => null);
+  }
+  function idbDel(key) {
+    return idbOpen().then((db) => new Promise((resolve) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').delete(key);
+      tx.oncomplete = () => { db.close(); resolve(true); };
+      tx.onerror = () => { db.close(); resolve(false); };
+    })).catch(() => false);
+  }
+
+  // 文本 → 场景。解析失败 / 形状不对都只弹一条提示，原来的画面不动。
+  function importScene(text, meta, quiet) {
+    let data;
+    try { data = JSON.parse(text); }
+    catch (error) { toast('不是合法的 JSON：' + String(error.message).slice(0, 56)); return false; }
+    try { applyScene(data, meta); }
+    catch (error) { toast('这份数据画不了：' + error.message); return false; }
+    if (!quiet) toast(`已换成 ${shortName(meta && meta.label)} · ${points.length} 点 / ${edges.length} 线`);
+    if (!quiet && autoLoop && !flight.mode) autoViewStart(0);   // 自动观影开着就接着放
+    return true;
+  }
+
+  function readSceneFile(file) {
+    if (file.size > SCENE_FILE_LIMIT) {
+      toast(`这份 ${(file.size / 1048576).toFixed(1)}MB，超过 64MB 上限了`);
+      return;
+    }
+    // 认 .json；有些系统把 json 报成 text/plain，只要不带别的后缀也放进来
+    const name = String(file.name || '');
+    const ext = (name.match(/\.([a-z0-9]{1,8})$/i) || [])[1];
+    if (ext && ext.toLowerCase() !== 'json') { toast('只认 .json 文件 —— 你拖的是 ' + name); return; }
+    toast('读取中 · ' + shortName(file.name));
+    file.text().then((text) => {
+      const meta = { kind: 'file', label: file.name };
+      if (importScene(text, meta, false)) {
+        idbSet('custom', { name: file.name, size: file.size, savedAt: Date.now(), text }).catch(() => {});
+      }
+    }).catch((error) => toast('读不了这个文件：' + String(error.message).slice(0, 60)));
+  }
+
+  async function readSceneUrl(url, quiet) {
+    let abs = '';
+    try { abs = new URL(url, location.href).href; } catch (error) { abs = ''; }
+    if (!abs || !/^https?:/i.test(abs)) { toast('这个链接用不了：' + String(url).slice(0, 56)); return false; }
+    try {
+      const res = await fetch(abs, { cache: 'no-cache' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return importScene(await res.text(), { kind: 'url', label: abs }, quiet);
+    } catch (error) {
+      // 跨域被挡时 fetch 只给一句 Failed to fetch，这里把最常见的原因说明白
+      toast('取不到这份数据：对方没开跨域（CORS）或链接失效');
+      return false;
+    }
+  }
+
+  // 顺序：?scene= 指定 > 上次拖进来的 > 内置 data/scene.json
+  async function boot() {
+    if (sceneOverrideUrl) {
+      const ok = await readSceneUrl(sceneOverrideUrl, true);
+      if (ok && points.length) {
+        toast(`按 ?scene= 载入 · ${points.length} 点`);
+        return;
+      }
+      sceneOverrideUrl = '';
+    }
+    const saved = await idbGet('custom');
+    if (saved && saved.text) {
+      try {
+        applyScene(JSON.parse(saved.text), { kind: 'file', label: saved.name || '上次拖入的 scene.json' });
+        toast(`接着用上次拖入的 ${shortName(saved.name)} · 点左上角标签换回内置`);
+        return;
+      } catch (error) {
+        idbDel('custom');     // 存的那份坏了就当没有
+      }
+    }
+    await load(false);
+  }
+
+  // 点标签换回内置数据（顺带把 ?scene= 和存档一起清掉，免得下次又被盖回去）
+  elSceneTag.addEventListener('click', () => {
+    sceneOverrideUrl = '';
+    if (params.get('scene')) {
+      params.delete('scene');
+      try { history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '')); } catch (e) { /* file:// 下不让改 */ }
+    }
+    idbDel('custom');
+    setSceneSource(null);
+    toast('换回内置的 data/scene.json');
+    load(false);
+  });
+
+  function dragPayload(event) {
+    const dt = event.dataTransfer;
+    if (!dt) return '';
+    const types = dt.types ? Array.from(dt.types) : [];
+    if (types.indexOf('Files') >= 0) return 'file';
+    if (types.indexOf('text/uri-list') >= 0) return 'url';
+    return '';
+  }
+
+  window.addEventListener('dragenter', (event) => {
+    if (!dragPayload(event)) return;
     event.preventDefault();
-    readSceneFile(file);
+    dragDepth += 1;
+    elDropMask.classList.add('on');
+  });
+  window.addEventListener('dragover', (event) => {
+    if (!dragPayload(event)) return;
+    event.preventDefault();             // 不拦这一下，浏览器会把 json 当页面直接打开
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+  });
+  window.addEventListener('dragleave', (event) => {
+    if (!dragPayload(event)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth || event.relatedTarget === null) { dragDepth = 0; elDropMask.classList.remove('on'); }
+  });
+  window.addEventListener('drop', (event) => {
+    dragDepth = 0;
+    elDropMask.classList.remove('on');
+    const dt = event.dataTransfer;
+    if (!dt) return;
+    const file = dt.files && dt.files[0];
+    if (file) {                         // 手里那份 json 文件：直接拖进来
+      event.preventDefault();
+      readSceneFile(file);
+      return;
+    }
+    const url = (dt.getData && (dt.getData('text/uri-list') || dt.getData('text/plain'))) || '';
+    const first = url.split(/\r?\n/).map((line) => line.trim()).filter((line) => line && line[0] !== '#')[0];
+    if (first) {                        // 拖的是链接：地址栏里那个 json 的地址
+      event.preventDefault();
+      readSceneUrl(first);
+    }
   });
 
   function visiblePoints() {
@@ -4059,7 +4275,7 @@
 
   window.addEventListener('resize', resize);
   resize();
-  load(false);          // 单文件版是内联场景，不需要走 rebuild 接口
+  boot();               // 数据源：?scene= > 上次拖入的 > 内置 data/scene.json
   autoBGM();            // 打开就试一次音乐，被拦则在第一次点击时补放
   autoView();
   requestAnimationFrame(frame);
