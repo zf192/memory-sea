@@ -8,7 +8,7 @@
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: #05060b; overflow: hidden; }
-  body { font: 13px/1.5 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; color: #cfd6e4; }
+  body { font: 13px/1.5 "Microsoft YaHei", "微软雅黑", "PingFang SC", "Segoe UI", system-ui, sans-serif; color: #cfd6e4; }
   #sea { position: fixed; inset: 0; display: block; }
   .hud { position: fixed; z-index: 3; background: rgba(10, 13, 22, .72); border: 1px solid rgba(120, 160, 255, .18);
          border-radius: 12px; backdrop-filter: blur(8px); }
@@ -149,14 +149,14 @@
     --my-radius: 20px;
     --my-blur: 22px;
     --my-spring: cubic-bezier(.32, .72, 0, 1);
-    --my-num: "SF Pro Rounded", -apple-system, "Segoe UI", system-ui, sans-serif;
+    --my-num: "Microsoft YaHei", "微软雅黑", "Segoe UI", system-ui, sans-serif;
   }
   /* 把星海整体往主题色上「染色」：只换色相、保留亮度，所以星辰的层次不会糊掉 */
   #myTint { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
             mix-blend-mode: color; transition: opacity .55s var(--my-spring); }
 
-  body[data-my] { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
-                  "PingFang SC", "Helvetica Neue", "Segoe UI", "Microsoft YaHei", sans-serif;
+  body[data-my] { font-family: "Microsoft YaHei", "微软雅黑", "PingFang SC",
+                  "Segoe UI", system-ui, sans-serif;
                   -webkit-font-smoothing: antialiased; }
   /* iOS 的「材质」：半透明 + 强模糊 + 顶边一道细高光 */
   body[data-my] .hud { background: var(--my-surface); border: 1px solid var(--my-line);
@@ -258,8 +258,8 @@
   body[data-my] .fxpanel .fxhead .cnt { color: var(--my-dim); opacity: .7; }
 
   /* MY 面板本体：iOS 的 sheet —— 大圆角、强模糊、从右侧弹出 */
-  #myPanel { top: 16px; right: 86px; width: 330px; padding: 12px 14px 14px; display: none;
-             max-height: min(74vh, 560px); z-index: 4; }
+  #myPanel { top: 16px; right: 86px; width: 336px; padding: 12px 14px 14px; display: none;
+             max-height: min(88vh, 720px); z-index: 4; }
   #myPanel.on { display: block; animation: myIn .42s var(--my-spring) both; }
   @keyframes myIn { from { opacity: 0; transform: translateX(14px) scale(.97); } to { opacity: 1; transform: none; } }
   #myPanel .myhead { display: flex; align-items: center; gap: 8px; margin-bottom: 11px; }
@@ -269,20 +269,32 @@
     font-size: 12px; color: var(--my-accent); font-family: inherit; display: none; }
   body[data-my] #myPanel .myhead .undo { display: inline-block; }
   #myPanel .myhead .undo:hover { opacity: .7; }
-  #myGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow: auto;
-            max-height: calc(min(74vh, 560px) - 62px); padding-right: 2px; }
-  .mycard { display: flex; flex-direction: column; gap: 7px; padding: 10px 11px 9px; cursor: pointer;
-            background: rgba(255, 255, 255, .05); border: 1px solid transparent; border-radius: 16px;
-            text-align: left; color: var(--my-text); font-family: inherit;
+  #myGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; overflow: auto;
+            max-height: calc(min(88vh, 720px) - 78px); padding-right: 2px; }
+  /* 冷调 / 暖调两组的分隔标题，占满一行 */
+  #myGrid .mygroup { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px;
+    margin: 4px 2px 0; font-size: 9.5px; font-weight: 600; letter-spacing: .18em;
+    color: var(--my-dim, #8e9ab5); text-transform: uppercase; }
+  #myGrid .mygroup:first-child { margin-top: 0; }
+  #myGrid .mygroup::after { content: ''; flex: 1; height: 1px;
+    background: var(--my-line, rgba(120, 160, 255, .18)); }
+  #myGrid::-webkit-scrollbar { width: 6px; }
+  #myGrid::-webkit-scrollbar-track { background: transparent; }
+  #myGrid::-webkit-scrollbar-thumb { background: var(--my-line, rgba(120, 160, 255, .18));
+    border-radius: 999px; }
+  .mycard { display: flex; flex-direction: column; gap: 5px; padding: 8px 8px 7px; cursor: pointer;
+            background: rgba(255, 255, 255, .05); border: 1px solid transparent; border-radius: 14px;
+            text-align: left; color: var(--my-text); font-family: inherit; min-width: 0;
             transition: transform .18s var(--my-spring), background .22s var(--my-spring), box-shadow .22s var(--my-spring); }
   .mycard:hover { background: rgba(255, 255, 255, .1); }
   .mycard:active { transform: scale(.96); }
   .mycard.on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset, 0 8px 22px rgba(0, 0, 0, .35); }
-  .mycard .myswatch { display: flex; gap: 4px; }
-  .mycard .myswatch i { width: 18px; height: 18px; border-radius: 7px; display: block;
+  .mycard .myswatch { display: flex; gap: 3px; }
+  .mycard .myswatch i { width: 14px; height: 14px; border-radius: 5.5px; display: block;
                         box-shadow: 0 0 0 .5px rgba(0, 0, 0, .35) inset; }
-  .mycard .myname { font-size: 12.5px; font-weight: 600; letter-spacing: .02em; }
-  .mycard .myen { font-size: 10px; color: var(--my-dim); letter-spacing: .06em; text-transform: uppercase; }
+  .mycard .myname { font-size: 12px; font-weight: 600; letter-spacing: .01em; line-height: 1.25; white-space: nowrap; }
+  .mycard .myen { font-size: 8.5px; line-height: 1.2; color: var(--my-dim); letter-spacing: .05em; text-transform: uppercase;
+                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mycard.on .myname { color: var(--c); }
   #myPanel .myfoot { margin-top: 10px; font-size: 10.5px; color: var(--my-dim); opacity: .75; letter-spacing: .03em; }
 
@@ -293,9 +305,13 @@
   body[data-my] #side button.my.open { box-shadow: 0 0 0 2px var(--my-soft2); }
 
   @media (max-width: 640px) {
-    #myPanel { left: 12px; right: 12px; width: auto; top: auto; bottom: 12px; max-height: 62vh;
+    #myPanel { left: 12px; right: 12px; width: auto; top: auto; bottom: 12px; max-height: 78vh;
                border-radius: 26px; }
-    #myGrid { max-height: calc(62vh - 64px); grid-template-columns: 1fr 1fr; }
+    #myGrid { max-height: calc(78vh - 74px); grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .mycard { padding: 7px 7px 6px; gap: 4px; border-radius: 12px; }
+    .mycard .myname { font-size: 11.5px; }
+    .mycard .myen { font-size: 8px; }
+    #myPanel .myfoot { font-size: 9.5px; margin-top: 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
     #myPanel.on { animation: none; }
@@ -388,7 +404,7 @@
     <button class="undo" id="myReset" title="回到原本的深蓝界面">重置</button>
   </div>
   <div id="myGrid"></div>
-  <div class="myfoot">Material You 色调 · iOS 交互（毛玻璃 / 回弹 / 分段控件）</div>
+  <div class="myfoot">20 套 Material You · iOS 交互 · 微软雅黑</div>
 </div>
 
 <iframe id="bgm" title="网易云音乐外链播放器" allow="autoplay" scrolling="no" frameborder="no"></iframe>
@@ -3709,9 +3725,10 @@
   }
   markChips(hitGrid, hitFx.id);
 
-  // ---- MY：10 套 Material You 皮肤 × iOS 交互 ----
+  // ---- MY：20 套 Material You 皮肤（冷调 10 + 暖调 10）× iOS 交互 ----
   // 每套只给「表面 / 文字 / 主色 / 染色」四个基底，其余软色、描边、辉光都由主色算出来，
-  // 这样 10 套的对比度关系是一致的，不会出现某一套按钮看不清的情况。
+  // 这样 20 套的对比度关系是一致的，不会出现某一套按钮看不清的情况。
+  // 暖调那 10 套把底色全部推到棕/赭/砖的暖侧，文字用奶白，主色取橙金–陶土–胭脂这一段色相。
   const MY_THEMES = [
     { id: 'ocean',    name: '深海蓝', en: 'Ocean',    bg: '#0b1016', surface: 'rgba(16, 21, 28, .72)', solid: 'rgba(14, 18, 25, .96)', text: '#e6ebf3', dim: '#98a3b4', accent: '#a8c7fa', ink: '#0a1b33', tint: '#4c7dff', tintA: .26 },
     { id: 'wisteria', name: '紫藤',   en: 'Wisteria', bg: '#120e18', surface: 'rgba(23, 19, 29, .72)', solid: 'rgba(22, 18, 28, .96)', text: '#ede6f7', dim: '#a79cb8', accent: '#d0bcff', ink: '#2a1745', tint: '#9b7bff', tintA: .28 },
@@ -3723,6 +3740,17 @@
     { id: 'graphite', name: '石墨',   en: 'Graphite', bg: '#0c0d0f', surface: 'rgba(21, 22, 25, .74)', solid: 'rgba(18, 19, 22, .97)', text: '#e7e9ed', dim: '#9ca1aa', accent: '#c7cbd3', ink: '#17181b', tint: '#8a9099', tintA: .16 },
     { id: 'indigo',   name: '靛夜',   en: 'Indigo',   bg: '#0a0b18', surface: 'rgba(16, 18, 34, .72)', solid: 'rgba(13, 15, 30, .96)', text: '#e6e8f9', dim: '#9ba2be', accent: '#b4c2ff', ink: '#101a44', tint: '#5a6bff', tintA: .30 },
     { id: 'ember',    name: '余烬',   en: 'Ember',    bg: '#140d08', surface: 'rgba(27, 19, 13, .72)', solid: 'rgba(23, 16, 11, .96)', text: '#f8e9da', dim: '#b39d88', accent: '#ffb77a', ink: '#3a1d05', tint: '#ff8a3d', tintA: .22 },
+    // —— 暖调 10 套：底色一律压到棕/砖/赭的暖侧，杜绝冷灰 ——
+    { id: 'caramel',   name: '焦糖',   en: 'Caramel',   warm: true, bg: '#170f07', surface: 'rgba(38, 27, 17, .72)', solid: 'rgba(33, 23, 14, .96)', text: '#f8ebd9', dim: '#bda687', accent: '#f0b47a', ink: '#3a1f05', tint: '#e8933f', tintA: 0.32 },
+    { id: 'terracotta',name: '赤陶',   en: 'Terracotta',warm: true, bg: '#180d09', surface: 'rgba(40, 24, 18, .72)', solid: 'rgba(34, 20, 15, .96)', text: '#fbe7dd', dim: '#c19c8b', accent: '#f5a98a', ink: '#3f1506', tint: '#e2613c', tintA: 0.30 },
+    { id: 'honey',     name: '蜂蜜',   en: 'Honey',     warm: true, bg: '#161006', surface: 'rgba(41, 33, 15, .72)', solid: 'rgba(35, 28, 12, .96)', text: '#faf0d7', dim: '#c2b184', accent: '#f4d58d', ink: '#332604', tint: '#e6bb43', tintA: 0.32 },
+    { id: 'cinnamon',  name: '肉桂',   en: 'Cinnamon',  warm: true, bg: '#170f09', surface: 'rgba(41, 27, 17, .72)', solid: 'rgba(35, 23, 14, .96)', text: '#f9eadb', dim: '#bfa186', accent: '#dda877', ink: '#3a2109', tint: '#b8672f', tintA: 0.30 },
+    { id: 'apricot',   name: '杏桃',   en: 'Apricot',   warm: true, bg: '#1a1109', surface: 'rgba(46, 30, 19, .72)', solid: 'rgba(39, 25, 16, .96)', text: '#fceddf', dim: '#c5a58c', accent: '#ffc9a8', ink: '#431f0a', tint: '#ff9f66', tintA: 0.30 },
+    { id: 'ochre',     name: '赭石',   en: 'Ochre',     warm: true, bg: '#161009', surface: 'rgba(40, 30, 17, .72)', solid: 'rgba(34, 25, 14, .96)', text: '#f8eed9', dim: '#bda683', accent: '#e6c07a', ink: '#382705', tint: '#cf9a3a', tintA: 0.30 },
+    { id: 'umber',     name: '烟褐',   en: 'Umber',     warm: true, bg: '#130e0a', surface: 'rgba(38, 29, 22, .74)', solid: 'rgba(32, 24, 18, .97)', text: '#f5ece3', dim: '#b5a190', accent: '#d9b08c', ink: '#33200f', tint: '#a97752', tintA: 0.28 },
+    { id: 'rouge',     name: '胭脂',   en: 'Rouge',     warm: true, bg: '#170b0a', surface: 'rgba(40, 23, 21, .72)', solid: 'rgba(34, 19, 17, .96)', text: '#fce6e1', dim: '#c19a92', accent: '#ee9f9a', ink: '#40100c', tint: '#d94f45', tintA: 0.30 },
+    { id: 'rosegold',  name: '玫瑰金', en: 'Rose Gold', warm: true, bg: '#180f0d', surface: 'rgba(42, 27, 24, .72)', solid: 'rgba(36, 22, 20, .96)', text: '#fce9e2', dim: '#c2a298', accent: '#f2c0b0', ink: '#40201a', tint: '#d98a74', tintA: 0.28 },
+    { id: 'saffron',   name: '藏红',   en: 'Saffron',   warm: true, bg: '#160d06', surface: 'rgba(42, 26, 14, .72)', solid: 'rgba(36, 21, 11, .96)', text: '#fbead2', dim: '#c0a17f', accent: '#ffcf8a', ink: '#3f2204', tint: '#f0a02e', tintA: 0.32 },
   ];
 
   const myPanel = document.getElementById('myPanel');
@@ -3767,7 +3795,16 @@
     if (!silent && theme) toast(`MY · ${theme.name}`);
   }
 
+  let myWarmGroup = null;
   for (const theme of MY_THEMES) {
+    const isWarm = !!theme.warm;
+    if (isWarm !== myWarmGroup) {
+      myWarmGroup = isWarm;
+      const label = document.createElement('div');
+      label.className = 'mygroup';
+      label.textContent = isWarm ? '暖调 · Warm' : '冷调 · Cool';
+      myGrid.append(label);
+    }
     const card = document.createElement('button');
     card.className = 'mycard';
     card.dataset.my = theme.id;
