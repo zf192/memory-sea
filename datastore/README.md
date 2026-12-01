@@ -11,7 +11,13 @@ cd memory-sea && python -m http.server 8123
 ```
 
 - 本机：`http://127.0.0.1:8123/workbuddy-sea-AutoView-withoutJson.html?scene=datastore/first-principles.json`
-- 线上：把 json 拖进页面，或 `…/workbuddy-sea-AutoView-withoutJson.html?scene=<可跨域的 json 地址>`
+- 线上：点页面右侧的 **数据** 按钮挑一份，或把 json 拖进页面，或 `?scene=<可跨域的 json 地址>`
+
+## 页面上的「数据」按钮
+
+- 清单不跟页面一起下：打开后 5 秒才去读 `_src/index.json`；点按钮则立刻读，先到先用。
+- 星云 json 只在选中它时才下载（最大那份 9.7 MB / 12320 点，约 1 秒解析 + 3 秒布局）。
+- 切换会把 `?scene=` 一起写进地址栏，刷新还原，也能整条链接发给别人。
 
 ## 加一份
 
@@ -24,7 +30,11 @@ node scripts/nebula-build.mjs datastore/_src/<slug>.spec.json
 node scripts/validate-nebula.mjs datastore/<slug>.json
 ```
 
-然后把条目写进 `index.json`。
+# 4) 让页面「数据」按钮认得这份新数据
+npm run build:datastore
+```
+
+第 4 步会扫 `datastore/*.json` 重写 `_src/index.json`（清单）。**清单本身放在 `_src/` 里**，否则它会被自己数成一个数据源。
 
 ## 约定
 
@@ -45,4 +55,4 @@ node scripts/validate-nebula.mjs datastore/<slug>.json
 
 - `_src/*.spec.json` —— 提纲源文件，改这个再重跑构建器
 - `*.json` —— 生成结果，别手改（改了下次构建会被覆盖）
-- `index.json` —— 目录
+- `_src/index.json` —— 数据源清单，由 `npm run build:datastore` 扫描本目录生成，别手改

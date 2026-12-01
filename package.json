@@ -9,7 +9,8 @@
     "start:workbuddy": "DATA=./data/memory.json npm start",
     "build:workbuddy": "python scripts/build_memory.py && node scripts/enrich.mjs && node scripts/bake.mjs",
     "build:scene": "python scripts/build_memory.py && node scripts/enrich.mjs && node scripts/build-scene.mjs",
-    "test": "node tests/memory-store.test.mjs && node tests/mind-sea.test.mjs && node tests/memory-retrieve.test.mjs"
+    "test": "node tests/memory-store.test.mjs && node tests/mind-sea.test.mjs && node tests/memory-retrieve.test.mjs",
+    "build:datastore": "node scripts/build-datastore-index.mjs"
   },
   "keywords": [
     "memory",

@@ -21,6 +21,7 @@
 | 拖链接 | 把一个能直接下到 json 的链接拖进窗口 | 走 `fetch`，对方站点要允许跨域（`Access-Control-Allow-Origin`）；`raw.githubusercontent.com` 可以 |
 | URL 参数 | `…/workbuddy-sea-AutoView-withoutJson.html?scene=https://…/scene.json` | 适合发给别人：点开就是他那份数据 |
 | 本地文件 | `file://` 双击打开时点「选择 scene.json」 | 双击打开时浏览器不许脚本读本地文件，所以退化成手动选 |
+| 右侧「数据」按钮 | 点一下挑 `datastore/` 里的任意一份星云 | 清单打开后 5 秒才读（点按钮则立刻读），选中的星云 json 才下载；切换会同步 `?scene=` |
 
 拖进去的那份会存进 IndexedDB：刷新、关标签页再回来还在，左上角标题下会出现一枚 `文件名 · N 点` 的小标签，点它一下即换回内置数据（存档一起清掉）。数据始终只在你自己的浏览器里，不会上传到任何地方。
 
@@ -38,6 +39,14 @@ python -m http.server 8123                                               # 打�
 ```
 
 映射：地基命题 = 恒星、推出的机制 = 行星、实例与参数 = 卫星，一条推导链 = 一个恒星系，一个维度 = 一团星云。页面对这类数据会自动换掉标题、副标题、图例和「跨度 → 层级」，详情里显示 `kindLabel / timeLabel / full`。
+写完把 json 丢进 `datastore/`，跑一次 `npm run build:datastore` 重扫清单，页面右侧的「数据」按钮里就会多出一个数据源 —— **datastore 里有多少份 json，按钮里就有多少个数据源**（外加内置的记忆海）。
+
+```bash
+npm run build:datastore      # datastore/*.json → datastore/_src/index.json（清单）
+```
+
+清单不随页面一起下载：打开页面先照常渲染记忆海，**5 秒后**才去读清单；点「数据」按钮则立刻读。星云 json 只在你选中它时才下载。
+
 写法与质量标准见技能 `concept-nebula`（`~/.workbuddy/skills/concept-nebula/SKILL.md`），目录说明见 `datastore/README.md`。
 
 ## 30 秒跑起来

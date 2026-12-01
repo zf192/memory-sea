@@ -1,0 +1,2016 @@
+{
+    "slug": "laravel-architecture",
+    "name": "Laravel 功能结构 · 依赖星云",
+    "subtitle": "以真实源码为据：被实现过的接口为恒星，被引用过的类为行星，类方法为卫星，连线遵循 implements 与模块协作依赖",
+    "baseT": "2026-01-01T00:00:00+08:00",
+    "labels": {
+        "axiom": "被实现的接口",
+        "mechanism": "被引用的类",
+        "instance": "类方法"
+    },
+    "clusters": [
+        {
+            "key": "内核与容器",
+            "topic": "foundation",
+            "chains": [
+                {
+                    "conv": "c14e7",
+                    "star": {
+                        "text": "Container",
+                        "full": "契约 Illuminate\\Contracts\\Container\\Container 是「被实现过的接口」：在 Laravel 核心中有 1 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现1"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "Container",
+                            "full": "类 Illuminate\\Container\\Container 实现了契约 Illuminate\\Contracts\\Container\\Container。在 Illuminate 源码中被引用 163 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Container",
+                                "实现",
+                                "引用163"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "when()",
+                                    "full": "Illuminate\\Container\\Container::when() —— 出自实现 Container 的类 Illuminate\\Container\\Container，被引用 163 次。",
+                                    "kw": [
+                                        "Container",
+                                        "方法",
+                                        "被引用163"
+                                    ]
+                                },
+                                {
+                                    "text": "whenHasAttribute()",
+                                    "full": "Illuminate\\Container\\Container::whenHasAttribute() —— 出自实现 Container 的类 Illuminate\\Container\\Container，被引用 163 次。",
+                                    "kw": [
+                                        "Container",
+                                        "方法",
+                                        "被引用163"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "conv": "c2018",
+                    "star": {
+                        "text": "Application",
+                        "full": "契约 Illuminate\\Contracts\\Foundation\\Application 是「被实现过的接口」：在 Laravel 核心中有 1 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现1"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "Application",
+                            "full": "类 Illuminate\\Foundation\\Application 实现了契约 Illuminate\\Contracts\\Foundation\\Application。在 Illuminate 源码中被引用 28 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Foundation",
+                                "实现",
+                                "引用28"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "configure()",
+                                    "full": "Illuminate\\Foundation\\Application::configure() —— 出自实现 Application 的类 Illuminate\\Foundation\\Application，被引用 28 次。",
+                                    "kw": [
+                                        "Application",
+                                        "方法",
+                                        "被引用28"
+                                    ]
+                                },
+                                {
+                                    "text": "inferBasePath()",
+                                    "full": "Illuminate\\Foundation\\Application::inferBasePath() —— 出自实现 Application 的类 Illuminate\\Foundation\\Application，被引用 28 次。",
+                                    "kw": [
+                                        "Application",
+                                        "方法",
+                                        "被引用28"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "conv": "c3ea3",
+                    "star": {
+                        "text": "CachesConfiguration",
+                        "full": "契约 Illuminate\\Contracts\\Foundation\\CachesConfiguration 是「被实现过的接口」：在 Laravel 核心中有 1 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现1"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "Application",
+                            "full": "类 Illuminate\\Foundation\\Application 实现了契约 Illuminate\\Contracts\\Foundation\\CachesConfiguration。在 Illuminate 源码中被引用 28 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Foundation",
+                                "实现",
+                                "引用28"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "configure()",
+                                    "full": "Illuminate\\Foundation\\Application::configure() —— 出自实现 CachesConfiguration 的类 Illuminate\\Foundation\\Application，被引用 28 次。",
+                                    "kw": [
+                                        "Application",
+                                        "方法",
+                                        "被引用28"
+                                    ]
+                                },
+                                {
+                                    "text": "inferBasePath()",
+                                    "full": "Illuminate\\Foundation\\Application::inferBasePath() —— 出自实现 CachesConfiguration 的类 Illuminate\\Foundation\\Application，被引用 28 次。",
+                                    "kw": [
+                                        "Application",
+                                        "方法",
+                                        "被引用28"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "conv": "c4bff",
+                    "star": {
+                        "text": "DeferrableProvider",
+                        "full": "契约 Illuminate\\Contracts\\Support\\DeferrableProvider 是「被实现过的接口」：在 Laravel 核心中有 8 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现8"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "BroadcastServiceProvider",
+                            "full": "类 Illuminate\\Broadcasting\\BroadcastServiceProvider 实现了契约 Illuminate\\Contracts\\Support\\DeferrableProvider。在 Illuminate 源码中被引用 4 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Broadcasting",
+                                "实现",
+                                "引用4"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "register()",
+                                    "full": "Illuminate\\Broadcasting\\BroadcastServiceProvider::register() —— 出自实现 DeferrableProvider 的类 Illuminate\\Broadcasting\\BroadcastServiceProvider，被引用 4 次。",
+                                    "kw": [
+                                        "BroadcastServiceProvider",
+                                        "方法",
+                                        "被引用4"
+                                    ]
+                                },
+                                {
+                                    "text": "provides()",
+                                    "full": "Illuminate\\Broadcasting\\BroadcastServiceProvider::provides() —— 出自实现 DeferrableProvider 的类 Illuminate\\Broadcasting\\BroadcastServiceProvider，被引用 4 次。",
+                                    "kw": [
+                                        "BroadcastServiceProvider",
+                                        "方法",
+                                        "被引用4"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "QueueServiceProvider",
+                            "full": "类 Illuminate\\Queue\\QueueServiceProvider 实现了契约 Illuminate\\Contracts\\Support\\DeferrableProvider。在 Illuminate 源码中被引用 3 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Queue",
+                                "实现",
+                                "引用3"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "register()",
+                                    "full": "Illuminate\\Queue\\QueueServiceProvider::register() —— 出自实现 DeferrableProvider 的类 Illuminate\\Queue\\QueueServiceProvider，被引用 3 次。",
+                                    "kw": [
+                                        "QueueServiceProvider",
+                                        "方法",
+                                        "被引用3"
+                                    ]
+                                },
+                                {
+                                    "text": "configureSerializableClosureUses()",
+                                    "full": "Illuminate\\Queue\\QueueServiceProvider::configureSerializableClosureUses() —— 出自实现 DeferrableProvider 的类 Illuminate\\Queue\\QueueServiceProvider，被引用 3 次。",
+                                    "kw": [
+                                        "QueueServiceProvider",
+                                        "方法",
+                                        "被引用3"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "MigrationServiceProvider",
+                            "full": "类 Illuminate\\Database\\MigrationServiceProvider 实现了契约 Illuminate\\Contracts\\Support\\DeferrableProvider。在 Illuminate 源码中被引用 2 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Database",
+                                "实现",
+                                "引用2"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "register()",
+                                    "full": "Illuminate\\Database\\MigrationServiceProvider::register() —— 出自实现 DeferrableProvider 的类 Illuminate\\Database\\MigrationServiceProvider，被引用 2 次。",
+                                    "kw": [
+                                        "MigrationServiceProvider",
+                                        "方法",
+                                        "被引用2"
+                                    ]
+                                },
+                                {
+                                    "text": "registerRepository()",
+                                    "full": "Illuminate\\Database\\MigrationServiceProvider::registerRepository() —— 出自实现 DeferrableProvider 的类 Illuminate\\Database\\MigrationServiceProvider，被引用 2 次。",
+                                    "kw": [
+                                        "MigrationServiceProvider",
+                                        "方法",
+                                        "被引用2"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "路由与请求",
+            "topic": "routing",
+            "chains": [
+                {
+                    "conv": "c5eb6",
+                    "star": {
+                        "text": "Registrar",
+                        "full": "契约 Illuminate\\Contracts\\Routing\\Registrar 是「被实现过的接口」：在 Laravel 核心中有 1 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现1"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "Router",
+                            "full": "类 Illuminate\\Routing\\Router 实现了契约 Illuminate\\Contracts\\Routing\\Registrar。在 Illuminate 源码中被引用 20 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Routing",
+                                "实现",
+                                "引用20"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "get()",
+                                    "full": "Illuminate\\Routing\\Router::get() —— 出自实现 Registrar 的类 Illuminate\\Routing\\Router，被引用 20 次。",
+                                    "kw": [
+                                        "Router",
+                                        "方法",
+                                        "被引用20"
+                                    ]
+                                },
+                                {
+                                    "text": "post()",
+                                    "full": "Illuminate\\Routing\\Router::post() —— 出自实现 Registrar 的类 Illuminate\\Routing\\Router，被引用 20 次。",
+                                    "kw": [
+                                        "Router",
+                                        "方法",
+                                        "被引用20"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "conv": "c64ef",
+                    "star": {
+                        "text": "UrlGenerator",
+                        "full": "契约 Illuminate\\Contracts\\Routing\\UrlGenerator 是「被实现过的接口」：在 Laravel 核心中有 1 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现1"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "UrlGenerator",
+                            "full": "类 Illuminate\\Routing\\UrlGenerator 实现了契约 Illuminate\\Contracts\\Routing\\UrlGenerator。在 Illuminate 源码中被引用 8 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Routing",
+                                "实现",
+                                "引用8"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "full()",
+                                    "full": "Illuminate\\Routing\\UrlGenerator::full() —— 出自实现 UrlGenerator 的类 Illuminate\\Routing\\UrlGenerator，被引用 8 次。",
+                                    "kw": [
+                                        "UrlGenerator",
+                                        "方法",
+                                        "被引用8"
+                                    ]
+                                },
+                                {
+                                    "text": "current()",
+                                    "full": "Illuminate\\Routing\\UrlGenerator::current() —— 出自实现 UrlGenerator 的类 Illuminate\\Routing\\UrlGenerator，被引用 8 次。",
+                                    "kw": [
+                                        "UrlGenerator",
+                                        "方法",
+                                        "被引用8"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "conv": "c7bdf",
+                    "star": {
+                        "text": "Kernel",
+                        "full": "契约 Illuminate\\Contracts\\Http\\Kernel 是「被实现过的接口」：在 Laravel 核心中有 1 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现1"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "Kernel",
+                            "full": "类 Illuminate\\Foundation\\Http\\Kernel 实现了契约 Illuminate\\Contracts\\Http\\Kernel。在 Illuminate 源码中被引用 12 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Foundation",
+                                "实现",
+                                "引用12"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "handle()",
+                                    "full": "Illuminate\\Foundation\\Http\\Kernel::handle() —— 出自实现 Kernel 的类 Illuminate\\Foundation\\Http\\Kernel，被引用 12 次。",
+                                    "kw": [
+                                        "Kernel",
+                                        "方法",
+                                        "被引用12"
+                                    ]
+                                },
+                                {
+                                    "text": "sendRequestThroughRouter()",
+                                    "full": "Illuminate\\Foundation\\Http\\Kernel::sendRequestThroughRouter() —— 出自实现 Kernel 的类 Illuminate\\Foundation\\Http\\Kernel，被引用 12 次。",
+                                    "kw": [
+                                        "Kernel",
+                                        "方法",
+                                        "被引用12"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "conv": "c873a",
+                    "star": {
+                        "text": "UrlRoutable",
+                        "full": "契约 Illuminate\\Contracts\\Routing\\UrlRoutable 是「被实现过的接口」：在 Laravel 核心中有 2 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现2"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "Model",
+                            "full": "类 Illuminate\\Database\\Eloquent\\Model 实现了契约 Illuminate\\Contracts\\Routing\\UrlRoutable。在 Illuminate 源码中被引用 107 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Database",
+                                "实现",
+                                "引用107"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "bootIfNotBooted()",
+                                    "full": "Illuminate\\Database\\Eloquent\\Model::bootIfNotBooted() —— 出自实现 UrlRoutable 的类 Illuminate\\Database\\Eloquent\\Model，被引用 107 次。",
+                                    "kw": [
+                                        "Model",
+                                        "方法",
+                                        "被引用107"
+                                    ]
+                                },
+                                {
+                                    "text": "booting()",
+                                    "full": "Illuminate\\Database\\Eloquent\\Model::booting() —— 出自实现 UrlRoutable 的类 Illuminate\\Database\\Eloquent\\Model，被引用 107 次。",
+                                    "kw": [
+                                        "Model",
+                                        "方法",
+                                        "被引用107"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "JsonResource",
+                            "full": "类 Illuminate\\Http\\Resources\\Json\\JsonResource 实现了契约 Illuminate\\Contracts\\Routing\\UrlRoutable。在 Illuminate 源码中被引用 9 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Http",
+                                "实现",
+                                "引用9"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "make()",
+                                    "full": "Illuminate\\Http\\Resources\\Json\\JsonResource::make() —— 出自实现 UrlRoutable 的类 Illuminate\\Http\\Resources\\Json\\JsonResource，被引用 9 次。",
+                                    "kw": [
+                                        "JsonResource",
+                                        "方法",
+                                        "被引用9"
+                                    ]
+                                },
+                                {
+                                    "text": "collection()",
+                                    "full": "Illuminate\\Http\\Resources\\Json\\JsonResource::collection() —— 出自实现 UrlRoutable 的类 Illuminate\\Http\\Resources\\Json\\JsonResource，被引用 9 次。",
+                                    "kw": [
+                                        "JsonResource",
+                                        "方法",
+                                        "被引用9"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "事件与队列",
+            "topic": "async",
+            "chains": [
+                {
+                    "conv": "c990a",
+                    "star": {
+                        "text": "Dispatcher",
+                        "full": "契约 Illuminate\\Contracts\\Events\\Dispatcher 是「被实现过的接口」：在 Laravel 核心中有 3 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现3"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "Dispatcher",
+                            "full": "类 Illuminate\\Events\\Dispatcher 实现了契约 Illuminate\\Contracts\\Events\\Dispatcher。在 Illuminate 源码中被引用 39 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Events",
+                                "实现",
+                                "引用39"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "listen()",
+                                    "full": "Illuminate\\Events\\Dispatcher::listen() —— 出自实现 Dispatcher 的类 Illuminate\\Events\\Dispatcher，被引用 39 次。",
+                                    "kw": [
+                                        "Dispatcher",
+                                        "方法",
+                                        "被引用39"
+                                    ]
+                                },
+                                {
+                                    "text": "setupWildcardListen()",
+                                    "full": "Illuminate\\Events\\Dispatcher::setupWildcardListen() —— 出自实现 Dispatcher 的类 Illuminate\\Events\\Dispatcher，被引用 39 次。",
+                                    "kw": [
+                                        "Dispatcher",
+                                        "方法",
+                                        "被引用39"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "NullDispatcher",
+                            "full": "类 Illuminate\\Events\\NullDispatcher 实现了契约 Illuminate\\Contracts\\Events\\Dispatcher。在 Illuminate 源码中被引用 2 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Events",
+                                "实现",
+                                "引用2"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "dispatch()",
+                                    "full": "Illuminate\\Events\\NullDispatcher::dispatch() —— 出自实现 Dispatcher 的类 Illuminate\\Events\\NullDispatcher，被引用 2 次。",
+                                    "kw": [
+                                        "NullDispatcher",
+                                        "方法",
+                                        "被引用2"
+                                    ]
+                                },
+                                {
+                                    "text": "push()",
+                                    "full": "Illuminate\\Events\\NullDispatcher::push() —— 出自实现 Dispatcher 的类 Illuminate\\Events\\NullDispatcher，被引用 2 次。",
+                                    "kw": [
+                                        "NullDispatcher",
+                                        "方法",
+                                        "被引用2"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "EventFake",
+                            "full": "类 Illuminate\\Support\\Testing\\Fakes\\EventFake 实现了契约 Illuminate\\Contracts\\Events\\Dispatcher。在 Illuminate 源码中被引用 2 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Support",
+                                "实现",
+                                "引用2"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "except()",
+                                    "full": "Illuminate\\Support\\Testing\\Fakes\\EventFake::except() —— 出自实现 Dispatcher 的类 Illuminate\\Support\\Testing\\Fakes\\EventFake，被引用 2 次。",
+                                    "kw": [
+                                        "EventFake",
+                                        "方法",
+                                        "被引用2"
+                                    ]
+                                },
+                                {
+                                    "text": "assertListening()",
+                                    "full": "Illuminate\\Support\\Testing\\Fakes\\EventFake::assertListening() —— 出自实现 Dispatcher 的类 Illuminate\\Support\\Testing\\Fakes\\EventFake，被引用 2 次。",
+                                    "kw": [
+                                        "EventFake",
+                                        "方法",
+                                        "被引用2"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "conv": "c1068f",
+                    "star": {
+                        "text": "Queue",
+                        "full": "契约 Illuminate\\Contracts\\Queue\\Queue 是「被实现过的接口」：在 Laravel 核心中有 8 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现8"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "Queue",
+                            "full": "类 Illuminate\\Foundation\\Cloud\\Queue 实现了契约 Illuminate\\Contracts\\Queue\\Queue。在 Illuminate 源码中被引用 7 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Foundation",
+                                "实现",
+                                "引用7"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "size()",
+                                    "full": "Illuminate\\Foundation\\Cloud\\Queue::size() —— 出自实现 Queue 的类 Illuminate\\Foundation\\Cloud\\Queue，被引用 7 次。",
+                                    "kw": [
+                                        "Queue",
+                                        "方法",
+                                        "被引用7"
+                                    ]
+                                },
+                                {
+                                    "text": "pendingSize()",
+                                    "full": "Illuminate\\Foundation\\Cloud\\Queue::pendingSize() —— 出自实现 Queue 的类 Illuminate\\Foundation\\Cloud\\Queue，被引用 7 次。",
+                                    "kw": [
+                                        "Queue",
+                                        "方法",
+                                        "被引用7"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "DatabaseQueue",
+                            "full": "类 Illuminate\\Queue\\DatabaseQueue 实现了契约 Illuminate\\Contracts\\Queue\\Queue。在 Illuminate 源码中被引用 3 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Queue",
+                                "实现",
+                                "引用3"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "size()",
+                                    "full": "Illuminate\\Queue\\DatabaseQueue::size() —— 出自实现 Queue 的类 Illuminate\\Queue\\DatabaseQueue，被引用 3 次。",
+                                    "kw": [
+                                        "DatabaseQueue",
+                                        "方法",
+                                        "被引用3"
+                                    ]
+                                },
+                                {
+                                    "text": "pendingSize()",
+                                    "full": "Illuminate\\Queue\\DatabaseQueue::pendingSize() —— 出自实现 Queue 的类 Illuminate\\Queue\\DatabaseQueue，被引用 3 次。",
+                                    "kw": [
+                                        "DatabaseQueue",
+                                        "方法",
+                                        "被引用3"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "RedisQueue",
+                            "full": "类 Illuminate\\Queue\\RedisQueue 实现了契约 Illuminate\\Contracts\\Queue\\Queue。在 Illuminate 源码中被引用 3 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Queue",
+                                "实现",
+                                "引用3"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "size()",
+                                    "full": "Illuminate\\Queue\\RedisQueue::size() —— 出自实现 Queue 的类 Illuminate\\Queue\\RedisQueue，被引用 3 次。",
+                                    "kw": [
+                                        "RedisQueue",
+                                        "方法",
+                                        "被引用3"
+                                    ]
+                                },
+                                {
+                                    "text": "pendingSize()",
+                                    "full": "Illuminate\\Queue\\RedisQueue::pendingSize() —— 出自实现 Queue 的类 Illuminate\\Queue\\RedisQueue，被引用 3 次。",
+                                    "kw": [
+                                        "RedisQueue",
+                                        "方法",
+                                        "被引用3"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "conv": "c1165d",
+                    "star": {
+                        "text": "ShouldQueue",
+                        "full": "契约 Illuminate\\Contracts\\Queue\\ShouldQueue 是「被实现过的接口」：在 Laravel 核心中有 6 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现6"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "CallQueuedClosure",
+                            "full": "类 Illuminate\\Queue\\CallQueuedClosure 实现了契约 Illuminate\\Contracts\\Queue\\ShouldQueue。在 Illuminate 源码中被引用 21 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Queue",
+                                "实现",
+                                "引用21"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "create()",
+                                    "full": "Illuminate\\Queue\\CallQueuedClosure::create() —— 出自实现 ShouldQueue 的类 Illuminate\\Queue\\CallQueuedClosure，被引用 21 次。",
+                                    "kw": [
+                                        "CallQueuedClosure",
+                                        "方法",
+                                        "被引用21"
+                                    ]
+                                },
+                                {
+                                    "text": "handle()",
+                                    "full": "Illuminate\\Queue\\CallQueuedClosure::handle() —— 出自实现 ShouldQueue 的类 Illuminate\\Queue\\CallQueuedClosure，被引用 21 次。",
+                                    "kw": [
+                                        "CallQueuedClosure",
+                                        "方法",
+                                        "被引用21"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "ChainedBatch",
+                            "full": "类 Illuminate\\Bus\\ChainedBatch 实现了契约 Illuminate\\Contracts\\Queue\\ShouldQueue。在 Illuminate 源码中被引用 11 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Bus",
+                                "实现",
+                                "引用11"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "prepareNestedBatches()",
+                                    "full": "Illuminate\\Bus\\ChainedBatch::prepareNestedBatches() —— 出自实现 ShouldQueue 的类 Illuminate\\Bus\\ChainedBatch，被引用 11 次。",
+                                    "kw": [
+                                        "ChainedBatch",
+                                        "方法",
+                                        "被引用11"
+                                    ]
+                                },
+                                {
+                                    "text": "handle()",
+                                    "full": "Illuminate\\Bus\\ChainedBatch::handle() —— 出自实现 ShouldQueue 的类 Illuminate\\Bus\\ChainedBatch，被引用 11 次。",
+                                    "kw": [
+                                        "ChainedBatch",
+                                        "方法",
+                                        "被引用11"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "CallQueuedListener",
+                            "full": "类 Illuminate\\Events\\CallQueuedListener 实现了契约 Illuminate\\Contracts\\Queue\\ShouldQueue。在 Illuminate 源码中被引用 7 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Events",
+                                "实现",
+                                "引用7"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "handle()",
+                                    "full": "Illuminate\\Events\\CallQueuedListener::handle() —— 出自实现 ShouldQueue 的类 Illuminate\\Events\\CallQueuedListener，被引用 7 次。",
+                                    "kw": [
+                                        "CallQueuedListener",
+                                        "方法",
+                                        "被引用7"
+                                    ]
+                                },
+                                {
+                                    "text": "shouldBeUnique()",
+                                    "full": "Illuminate\\Events\\CallQueuedListener::shouldBeUnique() —— 出自实现 ShouldQueue 的类 Illuminate\\Events\\CallQueuedListener，被引用 7 次。",
+                                    "kw": [
+                                        "CallQueuedListener",
+                                        "方法",
+                                        "被引用7"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "conv": "c12b11",
+                    "star": {
+                        "text": "QueueingDispatcher",
+                        "full": "契约 Illuminate\\Contracts\\Bus\\QueueingDispatcher 是「被实现过的接口」：在 Laravel 核心中有 2 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现2"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "Dispatcher",
+                            "full": "类 Illuminate\\Bus\\Dispatcher 实现了契约 Illuminate\\Contracts\\Bus\\QueueingDispatcher。在 Illuminate 源码中被引用 39 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Bus",
+                                "实现",
+                                "引用39"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "dispatch()",
+                                    "full": "Illuminate\\Bus\\Dispatcher::dispatch() —— 出自实现 QueueingDispatcher 的类 Illuminate\\Bus\\Dispatcher，被引用 39 次。",
+                                    "kw": [
+                                        "Dispatcher",
+                                        "方法",
+                                        "被引用39"
+                                    ]
+                                },
+                                {
+                                    "text": "dispatchSync()",
+                                    "full": "Illuminate\\Bus\\Dispatcher::dispatchSync() —— 出自实现 QueueingDispatcher 的类 Illuminate\\Bus\\Dispatcher，被引用 39 次。",
+                                    "kw": [
+                                        "Dispatcher",
+                                        "方法",
+                                        "被引用39"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "BusFake",
+                            "full": "类 Illuminate\\Support\\Testing\\Fakes\\BusFake 实现了契约 Illuminate\\Contracts\\Bus\\QueueingDispatcher。在 Illuminate 源码中被引用 2 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Support",
+                                "实现",
+                                "引用2"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "except()",
+                                    "full": "Illuminate\\Support\\Testing\\Fakes\\BusFake::except() —— 出自实现 QueueingDispatcher 的类 Illuminate\\Support\\Testing\\Fakes\\BusFake，被引用 2 次。",
+                                    "kw": [
+                                        "BusFake",
+                                        "方法",
+                                        "被引用2"
+                                    ]
+                                },
+                                {
+                                    "text": "assertDispatched()",
+                                    "full": "Illuminate\\Support\\Testing\\Fakes\\BusFake::assertDispatched() —— 出自实现 QueueingDispatcher 的类 Illuminate\\Support\\Testing\\Fakes\\BusFake，被引用 2 次。",
+                                    "kw": [
+                                        "BusFake",
+                                        "方法",
+                                        "被引用2"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "数据与集合",
+            "topic": "data",
+            "chains": [
+                {
+                    "conv": "c134e8",
+                    "star": {
+                        "text": "Enumerable",
+                        "full": "契约 Illuminate\\Support\\Enumerable 是「被实现过的接口」：在 Laravel 核心中有 2 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Support",
+                            "契约",
+                            "实现2"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "Collection",
+                            "full": "类 Illuminate\\Support\\Collection 实现了契约 Illuminate\\Support\\Enumerable。在 Illuminate 源码中被引用 728 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Support",
+                                "实现",
+                                "引用728"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "newInstance()",
+                                    "full": "Illuminate\\Support\\Collection::newInstance() —— 出自实现 Enumerable 的类 Illuminate\\Support\\Collection，被引用 728 次。",
+                                    "kw": [
+                                        "Collection",
+                                        "方法",
+                                        "被引用728"
+                                    ]
+                                },
+                                {
+                                    "text": "range()",
+                                    "full": "Illuminate\\Support\\Collection::range() —— 出自实现 Enumerable 的类 Illuminate\\Support\\Collection，被引用 728 次。",
+                                    "kw": [
+                                        "Collection",
+                                        "方法",
+                                        "被引用728"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "LazyCollection",
+                            "full": "类 Illuminate\\Support\\LazyCollection 实现了契约 Illuminate\\Support\\Enumerable。在 Illuminate 源码中被引用 20 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Support",
+                                "实现",
+                                "引用20"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "newInstance()",
+                                    "full": "Illuminate\\Support\\LazyCollection::newInstance() —— 出自实现 Enumerable 的类 Illuminate\\Support\\LazyCollection，被引用 20 次。",
+                                    "kw": [
+                                        "LazyCollection",
+                                        "方法",
+                                        "被引用20"
+                                    ]
+                                },
+                                {
+                                    "text": "make()",
+                                    "full": "Illuminate\\Support\\LazyCollection::make() —— 出自实现 Enumerable 的类 Illuminate\\Support\\LazyCollection，被引用 20 次。",
+                                    "kw": [
+                                        "LazyCollection",
+                                        "方法",
+                                        "被引用20"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "conv": "c141cc",
+                    "star": {
+                        "text": "Arrayable",
+                        "full": "契约 Illuminate\\Contracts\\Support\\Arrayable 是「被实现过的接口」：在 Laravel 核心中有 8 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现8"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "Model",
+                            "full": "类 Illuminate\\Database\\Eloquent\\Model 实现了契约 Illuminate\\Contracts\\Support\\Arrayable。在 Illuminate 源码中被引用 107 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Database",
+                                "实现",
+                                "引用107"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "bootIfNotBooted()",
+                                    "full": "Illuminate\\Database\\Eloquent\\Model::bootIfNotBooted() —— 出自实现 Arrayable 的类 Illuminate\\Database\\Eloquent\\Model，被引用 107 次。",
+                                    "kw": [
+                                        "Model",
+                                        "方法",
+                                        "被引用107"
+                                    ]
+                                },
+                                {
+                                    "text": "booting()",
+                                    "full": "Illuminate\\Database\\Eloquent\\Model::booting() —— 出自实现 Arrayable 的类 Illuminate\\Database\\Eloquent\\Model，被引用 107 次。",
+                                    "kw": [
+                                        "Model",
+                                        "方法",
+                                        "被引用107"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "Request",
+                            "full": "类 Illuminate\\Http\\Request 实现了契约 Illuminate\\Contracts\\Support\\Arrayable。在 Illuminate 源码中被引用 99 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Http",
+                                "实现",
+                                "引用99"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "capture()",
+                                    "full": "Illuminate\\Http\\Request::capture() —— 出自实现 Arrayable 的类 Illuminate\\Http\\Request，被引用 99 次。",
+                                    "kw": [
+                                        "Request",
+                                        "方法",
+                                        "被引用99"
+                                    ]
+                                },
+                                {
+                                    "text": "instance()",
+                                    "full": "Illuminate\\Http\\Request::instance() —— 出自实现 Arrayable 的类 Illuminate\\Http\\Request，被引用 99 次。",
+                                    "kw": [
+                                        "Request",
+                                        "方法",
+                                        "被引用99"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "Fluent",
+                            "full": "类 Illuminate\\Support\\Fluent 实现了契约 Illuminate\\Contracts\\Support\\Arrayable。在 Illuminate 源码中被引用 29 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Support",
+                                "实现",
+                                "引用29"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "make()",
+                                    "full": "Illuminate\\Support\\Fluent::make() —— 出自实现 Arrayable 的类 Illuminate\\Support\\Fluent，被引用 29 次。",
+                                    "kw": [
+                                        "Fluent",
+                                        "方法",
+                                        "被引用29"
+                                    ]
+                                },
+                                {
+                                    "text": "get()",
+                                    "full": "Illuminate\\Support\\Fluent::get() —— 出自实现 Arrayable 的类 Illuminate\\Support\\Fluent，被引用 29 次。",
+                                    "kw": [
+                                        "Fluent",
+                                        "方法",
+                                        "被引用29"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "conv": "c15641",
+                    "star": {
+                        "text": "Jsonable",
+                        "full": "契约 Illuminate\\Contracts\\Support\\Jsonable 是「被实现过的接口」：在 Laravel 核心中有 6 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现6"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "Model",
+                            "full": "类 Illuminate\\Database\\Eloquent\\Model 实现了契约 Illuminate\\Contracts\\Support\\Jsonable。在 Illuminate 源码中被引用 107 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Database",
+                                "实现",
+                                "引用107"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "bootIfNotBooted()",
+                                    "full": "Illuminate\\Database\\Eloquent\\Model::bootIfNotBooted() —— 出自实现 Jsonable 的类 Illuminate\\Database\\Eloquent\\Model，被引用 107 次。",
+                                    "kw": [
+                                        "Model",
+                                        "方法",
+                                        "被引用107"
+                                    ]
+                                },
+                                {
+                                    "text": "booting()",
+                                    "full": "Illuminate\\Database\\Eloquent\\Model::booting() —— 出自实现 Jsonable 的类 Illuminate\\Database\\Eloquent\\Model，被引用 107 次。",
+                                    "kw": [
+                                        "Model",
+                                        "方法",
+                                        "被引用107"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "Fluent",
+                            "full": "类 Illuminate\\Support\\Fluent 实现了契约 Illuminate\\Contracts\\Support\\Jsonable。在 Illuminate 源码中被引用 29 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Support",
+                                "实现",
+                                "引用29"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "make()",
+                                    "full": "Illuminate\\Support\\Fluent::make() —— 出自实现 Jsonable 的类 Illuminate\\Support\\Fluent，被引用 29 次。",
+                                    "kw": [
+                                        "Fluent",
+                                        "方法",
+                                        "被引用29"
+                                    ]
+                                },
+                                {
+                                    "text": "get()",
+                                    "full": "Illuminate\\Support\\Fluent::get() —— 出自实现 Jsonable 的类 Illuminate\\Support\\Fluent，被引用 29 次。",
+                                    "kw": [
+                                        "Fluent",
+                                        "方法",
+                                        "被引用29"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "Paginator",
+                            "full": "类 Illuminate\\Pagination\\Paginator 实现了契约 Illuminate\\Contracts\\Support\\Jsonable。在 Illuminate 源码中被引用 20 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Pagination",
+                                "实现",
+                                "引用20"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "setCurrentPage()",
+                                    "full": "Illuminate\\Pagination\\Paginator::setCurrentPage() —— 出自实现 Jsonable 的类 Illuminate\\Pagination\\Paginator，被引用 20 次。",
+                                    "kw": [
+                                        "Paginator",
+                                        "方法",
+                                        "被引用20"
+                                    ]
+                                },
+                                {
+                                    "text": "setItems()",
+                                    "full": "Illuminate\\Pagination\\Paginator::setItems() —— 出自实现 Jsonable 的类 Illuminate\\Pagination\\Paginator，被引用 20 次。",
+                                    "kw": [
+                                        "Paginator",
+                                        "方法",
+                                        "被引用20"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "conv": "c16c6c",
+                    "star": {
+                        "text": "ConnectionInterface",
+                        "full": "契约 Illuminate\\Database\\ConnectionInterface 是「被实现过的接口」：在 Laravel 核心中有 1 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Database",
+                            "契约",
+                            "实现1"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "Connection",
+                            "full": "类 Illuminate\\Database\\Connection 实现了契约 Illuminate\\Database\\ConnectionInterface。在 Illuminate 源码中被引用 34 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Database",
+                                "实现",
+                                "引用34"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "useDefaultQueryGrammar()",
+                                    "full": "Illuminate\\Database\\Connection::useDefaultQueryGrammar() —— 出自实现 ConnectionInterface 的类 Illuminate\\Database\\Connection，被引用 34 次。",
+                                    "kw": [
+                                        "Connection",
+                                        "方法",
+                                        "被引用34"
+                                    ]
+                                },
+                                {
+                                    "text": "getDefaultQueryGrammar()",
+                                    "full": "Illuminate\\Database\\Connection::getDefaultQueryGrammar() —— 出自实现 ConnectionInterface 的类 Illuminate\\Database\\Connection，被引用 34 次。",
+                                    "kw": [
+                                        "Connection",
+                                        "方法",
+                                        "被引用34"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "缓存与配置",
+            "topic": "state",
+            "chains": [
+                {
+                    "conv": "c1760a",
+                    "star": {
+                        "text": "Repository",
+                        "full": "契约 Illuminate\\Contracts\\Cache\\Repository 是「被实现过的接口」：在 Laravel 核心中有 1 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现1"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "Repository",
+                            "full": "类 Illuminate\\Cache\\Repository 实现了契约 Illuminate\\Contracts\\Cache\\Repository。在 Illuminate 源码中被引用 19 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Cache",
+                                "实现",
+                                "引用19"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "has()",
+                                    "full": "Illuminate\\Cache\\Repository::has() —— 出自实现 Repository 的类 Illuminate\\Cache\\Repository，被引用 19 次。",
+                                    "kw": [
+                                        "Repository",
+                                        "方法",
+                                        "被引用19"
+                                    ]
+                                },
+                                {
+                                    "text": "missing()",
+                                    "full": "Illuminate\\Cache\\Repository::missing() —— 出自实现 Repository 的类 Illuminate\\Cache\\Repository，被引用 19 次。",
+                                    "kw": [
+                                        "Repository",
+                                        "方法",
+                                        "被引用19"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "conv": "c18912",
+                    "star": {
+                        "text": "Repository",
+                        "full": "契约 Illuminate\\Contracts\\Config\\Repository 是「被实现过的接口」：在 Laravel 核心中有 1 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现1"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "Repository",
+                            "full": "类 Illuminate\\Config\\Repository 实现了契约 Illuminate\\Contracts\\Config\\Repository。在 Illuminate 源码中被引用 21 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Config",
+                                "实现",
+                                "引用21"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "has()",
+                                    "full": "Illuminate\\Config\\Repository::has() —— 出自实现 Repository 的类 Illuminate\\Config\\Repository，被引用 21 次。",
+                                    "kw": [
+                                        "Repository",
+                                        "方法",
+                                        "被引用21"
+                                    ]
+                                },
+                                {
+                                    "text": "get()",
+                                    "full": "Illuminate\\Config\\Repository::get() —— 出自实现 Repository 的类 Illuminate\\Config\\Repository，被引用 21 次。",
+                                    "kw": [
+                                        "Repository",
+                                        "方法",
+                                        "被引用21"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "conv": "c19141",
+                    "star": {
+                        "text": "Store",
+                        "full": "契约 Illuminate\\Contracts\\Cache\\Store 是「被实现过的接口」：在 Laravel 核心中有 7 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现7"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "DynamoDbStore",
+                            "full": "类 Illuminate\\Cache\\DynamoDbStore 实现了契约 Illuminate\\Contracts\\Cache\\Store。在 Illuminate 源码中被引用 4 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Cache",
+                                "实现",
+                                "引用4"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "get()",
+                                    "full": "Illuminate\\Cache\\DynamoDbStore::get() —— 出自实现 Store 的类 Illuminate\\Cache\\DynamoDbStore，被引用 4 次。",
+                                    "kw": [
+                                        "DynamoDbStore",
+                                        "方法",
+                                        "被引用4"
+                                    ]
+                                },
+                                {
+                                    "text": "many()",
+                                    "full": "Illuminate\\Cache\\DynamoDbStore::many() —— 出自实现 Store 的类 Illuminate\\Cache\\DynamoDbStore，被引用 4 次。",
+                                    "kw": [
+                                        "DynamoDbStore",
+                                        "方法",
+                                        "被引用4"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "DatabaseStore",
+                            "full": "类 Illuminate\\Cache\\DatabaseStore 实现了契约 Illuminate\\Contracts\\Cache\\Store。在 Illuminate 源码中被引用 1 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Cache",
+                                "实现",
+                                "引用1"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "get()",
+                                    "full": "Illuminate\\Cache\\DatabaseStore::get() —— 出自实现 Store 的类 Illuminate\\Cache\\DatabaseStore，被引用 1 次。",
+                                    "kw": [
+                                        "DatabaseStore",
+                                        "方法",
+                                        "被引用1"
+                                    ]
+                                },
+                                {
+                                    "text": "many()",
+                                    "full": "Illuminate\\Cache\\DatabaseStore::many() —— 出自实现 Store 的类 Illuminate\\Cache\\DatabaseStore，被引用 1 次。",
+                                    "kw": [
+                                        "DatabaseStore",
+                                        "方法",
+                                        "被引用1"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "FileStore",
+                            "full": "类 Illuminate\\Cache\\FileStore 实现了契约 Illuminate\\Contracts\\Cache\\Store。在 Illuminate 源码中被引用 1 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Cache",
+                                "实现",
+                                "引用1"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "get()",
+                                    "full": "Illuminate\\Cache\\FileStore::get() —— 出自实现 Store 的类 Illuminate\\Cache\\FileStore，被引用 1 次。",
+                                    "kw": [
+                                        "FileStore",
+                                        "方法",
+                                        "被引用1"
+                                    ]
+                                },
+                                {
+                                    "text": "put()",
+                                    "full": "Illuminate\\Cache\\FileStore::put() —— 出自实现 Store 的类 Illuminate\\Cache\\FileStore，被引用 1 次。",
+                                    "kw": [
+                                        "FileStore",
+                                        "方法",
+                                        "被引用1"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "conv": "c2062d",
+                    "star": {
+                        "text": "Encrypter",
+                        "full": "契约 Illuminate\\Contracts\\Encryption\\Encrypter 是「被实现过的接口」：在 Laravel 核心中有 1 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现1"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "Encrypter",
+                            "full": "类 Illuminate\\Encryption\\Encrypter 实现了契约 Illuminate\\Contracts\\Encryption\\Encrypter。在 Illuminate 源码中被引用 18 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Encryption",
+                                "实现",
+                                "引用18"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "supported()",
+                                    "full": "Illuminate\\Encryption\\Encrypter::supported() —— 出自实现 Encrypter 的类 Illuminate\\Encryption\\Encrypter，被引用 18 次。",
+                                    "kw": [
+                                        "Encrypter",
+                                        "方法",
+                                        "被引用18"
+                                    ]
+                                },
+                                {
+                                    "text": "generateKey()",
+                                    "full": "Illuminate\\Encryption\\Encrypter::generateKey() —— 出自实现 Encrypter 的类 Illuminate\\Encryption\\Encrypter，被引用 18 次。",
+                                    "kw": [
+                                        "Encrypter",
+                                        "方法",
+                                        "被引用18"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "验证与授权",
+            "topic": "security",
+            "chains": [
+                {
+                    "conv": "c2113f",
+                    "star": {
+                        "text": "Factory",
+                        "full": "契约 Illuminate\\Contracts\\Validation\\Factory 是「被实现过的接口」：在 Laravel 核心中有 1 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现1"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "Factory",
+                            "full": "类 Illuminate\\Validation\\Factory 实现了契约 Illuminate\\Contracts\\Validation\\Factory。在 Illuminate 源码中被引用 37 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Validation",
+                                "实现",
+                                "引用37"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "make()",
+                                    "full": "Illuminate\\Validation\\Factory::make() —— 出自实现 Factory 的类 Illuminate\\Validation\\Factory，被引用 37 次。",
+                                    "kw": [
+                                        "Factory",
+                                        "方法",
+                                        "被引用37"
+                                    ]
+                                },
+                                {
+                                    "text": "validate()",
+                                    "full": "Illuminate\\Validation\\Factory::validate() —— 出自实现 Factory 的类 Illuminate\\Validation\\Factory，被引用 37 次。",
+                                    "kw": [
+                                        "Factory",
+                                        "方法",
+                                        "被引用37"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "conv": "c227e6",
+                    "star": {
+                        "text": "Gate",
+                        "full": "契约 Illuminate\\Contracts\\Auth\\Access\\Gate 是「被实现过的接口」：在 Laravel 核心中有 1 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现1"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "Gate",
+                            "full": "类 Illuminate\\Auth\\Access\\Gate 实现了契约 Illuminate\\Contracts\\Auth\\Access\\Gate。在 Illuminate 源码中被引用 17 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Auth",
+                                "实现",
+                                "引用17"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "has()",
+                                    "full": "Illuminate\\Auth\\Access\\Gate::has() —— 出自实现 Gate 的类 Illuminate\\Auth\\Access\\Gate，被引用 17 次。",
+                                    "kw": [
+                                        "Gate",
+                                        "方法",
+                                        "被引用17"
+                                    ]
+                                },
+                                {
+                                    "text": "allowIf()",
+                                    "full": "Illuminate\\Auth\\Access\\Gate::allowIf() —— 出自实现 Gate 的类 Illuminate\\Auth\\Access\\Gate，被引用 17 次。",
+                                    "kw": [
+                                        "Gate",
+                                        "方法",
+                                        "被引用17"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "conv": "c2315b",
+                    "star": {
+                        "text": "Rule",
+                        "full": "契约 Illuminate\\Contracts\\Validation\\Rule 是「被实现过的接口」：在 Laravel 核心中有 8 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现8"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "File",
+                            "full": "类 Illuminate\\Validation\\Rules\\File 实现了契约 Illuminate\\Contracts\\Validation\\Rule。在 Illuminate 源码中被引用 17 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Validation",
+                                "实现",
+                                "引用17"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "defaults()",
+                                    "full": "Illuminate\\Validation\\Rules\\File::defaults() —— 出自实现 Rule 的类 Illuminate\\Validation\\Rules\\File，被引用 17 次。",
+                                    "kw": [
+                                        "File",
+                                        "方法",
+                                        "被引用17"
+                                    ]
+                                },
+                                {
+                                    "text": "default()",
+                                    "full": "Illuminate\\Validation\\Rules\\File::default() —— 出自实现 Rule 的类 Illuminate\\Validation\\Rules\\File，被引用 17 次。",
+                                    "kw": [
+                                        "File",
+                                        "方法",
+                                        "被引用17"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "InvokableValidationRule",
+                            "full": "类 Illuminate\\Validation\\InvokableValidationRule 实现了契约 Illuminate\\Contracts\\Validation\\Rule。在 Illuminate 源码中被引用 2 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Validation",
+                                "实现",
+                                "引用2"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "make()",
+                                    "full": "Illuminate\\Validation\\InvokableValidationRule::make() —— 出自实现 Rule 的类 Illuminate\\Validation\\InvokableValidationRule，被引用 2 次。",
+                                    "kw": [
+                                        "InvokableValidationRule",
+                                        "方法",
+                                        "被引用2"
+                                    ]
+                                },
+                                {
+                                    "text": "passes()",
+                                    "full": "Illuminate\\Validation\\InvokableValidationRule::passes() —— 出自实现 Rule 的类 Illuminate\\Validation\\InvokableValidationRule，被引用 2 次。",
+                                    "kw": [
+                                        "InvokableValidationRule",
+                                        "方法",
+                                        "被引用2"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "AnyOf",
+                            "full": "类 Illuminate\\Validation\\Rules\\AnyOf 实现了契约 Illuminate\\Contracts\\Validation\\Rule。在 Illuminate 源码中被引用 2 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Validation",
+                                "实现",
+                                "引用2"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "passes()",
+                                    "full": "Illuminate\\Validation\\Rules\\AnyOf::passes() —— 出自实现 Rule 的类 Illuminate\\Validation\\Rules\\AnyOf，被引用 2 次。",
+                                    "kw": [
+                                        "AnyOf",
+                                        "方法",
+                                        "被引用2"
+                                    ]
+                                },
+                                {
+                                    "text": "message()",
+                                    "full": "Illuminate\\Validation\\Rules\\AnyOf::message() —— 出自实现 Rule 的类 Illuminate\\Validation\\Rules\\AnyOf，被引用 2 次。",
+                                    "kw": [
+                                        "AnyOf",
+                                        "方法",
+                                        "被引用2"
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "conv": "c243f0",
+                    "star": {
+                        "text": "Authenticatable",
+                        "full": "契约 Illuminate\\Contracts\\Auth\\Authenticatable 是「被实现过的接口」：在 Laravel 核心中有 2 个类实现它。它规定了功能边界，是把实现与调用方解耦的地基。",
+                        "kw": [
+                            "Contracts",
+                            "契约",
+                            "实现2"
+                        ]
+                    },
+                    "steps": [
+                        {
+                            "text": "GenericUser",
+                            "full": "类 Illuminate\\Auth\\GenericUser 实现了契约 Illuminate\\Contracts\\Auth\\Authenticatable。在 Illuminate 源码中被引用 1 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Auth",
+                                "实现",
+                                "引用1"
+                            ],
+                            "facts": [
+                                {
+                                    "text": "getAuthIdentifierName()",
+                                    "full": "Illuminate\\Auth\\GenericUser::getAuthIdentifierName() —— 出自实现 Authenticatable 的类 Illuminate\\Auth\\GenericUser，被引用 1 次。",
+                                    "kw": [
+                                        "GenericUser",
+                                        "方法",
+                                        "被引用1"
+                                    ]
+                                },
+                                {
+                                    "text": "getAuthIdentifier()",
+                                    "full": "Illuminate\\Auth\\GenericUser::getAuthIdentifier() —— 出自实现 Authenticatable 的类 Illuminate\\Auth\\GenericUser，被引用 1 次。",
+                                    "kw": [
+                                        "GenericUser",
+                                        "方法",
+                                        "被引用1"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "text": "User",
+                            "full": "类 Illuminate\\Foundation\\Auth\\User 实现了契约 Illuminate\\Contracts\\Auth\\Authenticatable。在 Illuminate 源码中被引用 0 次，属于「被引用过的类」。其实现方法构成该契约的具体机制。",
+                            "kw": [
+                                "Foundation",
+                                "实现",
+                                "引用0"
+                            ],
+                            "facts": []
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "links": [
+        [
+            "c14e7",
+            "c2018",
+            0.95,
+            "derive"
+        ],
+        [
+            "c14e7",
+            "c4bff",
+            0.86,
+            "derive"
+        ],
+        [
+            "c2018",
+            "c3ea3",
+            0.8,
+            "derive"
+        ],
+        [
+            "c2018",
+            "c5eb6",
+            0.78,
+            "derive"
+        ],
+        [
+            "c5eb6",
+            "c64ef",
+            0.88,
+            "derive"
+        ],
+        [
+            "c64ef",
+            "c7bdf",
+            0.78,
+            "derive"
+        ],
+        [
+            "c7bdf",
+            "c5eb6",
+            0.84,
+            "derive"
+        ],
+        [
+            "c990a",
+            "c1165d",
+            0.9,
+            "derive"
+        ],
+        [
+            "c1068f",
+            "c1165d",
+            0.86,
+            "derive"
+        ],
+        [
+            "c990a",
+            "c1068f",
+            0.72,
+            "topic"
+        ],
+        [
+            "c134e8",
+            "c141cc",
+            0.76,
+            "topic"
+        ],
+        [
+            "c141cc",
+            "c15641",
+            0.82,
+            "derive"
+        ],
+        [
+            "c16c6c",
+            "c141cc",
+            0.48,
+            "topic"
+        ],
+        [
+            "c1760a",
+            "c19141",
+            0.9,
+            "derive"
+        ],
+        [
+            "c18912",
+            "c3ea3",
+            0.68,
+            "topic"
+        ],
+        [
+            "c2062d",
+            "c1760a",
+            0.45,
+            "topic"
+        ],
+        [
+            "c2113f",
+            "c2315b",
+            0.88,
+            "derive"
+        ],
+        [
+            "c227e6",
+            "c243f0",
+            0.8,
+            "derive"
+        ],
+        [
+            "c2315b",
+            "c243f0",
+            0.42,
+            "topic"
+        ],
+        [
+            "c14e7#p1",
+            "c2113f",
+            0.55,
+            "topic"
+        ],
+        [
+            "c14e7#p1",
+            "c990a",
+            0.58,
+            "topic"
+        ],
+        [
+            "c14e7#p1",
+            "c1760a",
+            0.54,
+            "topic"
+        ],
+        [
+            "c64ef",
+            "c227e6",
+            0.44,
+            "topic"
+        ],
+        [
+            "c64ef",
+            "c2113f",
+            0.4,
+            "topic"
+        ],
+        [
+            "c7bdf",
+            "c990a",
+            0.56,
+            "topic"
+        ],
+        [
+            "c7bdf",
+            "c227e6",
+            0.48,
+            "topic"
+        ],
+        [
+            "c1165d",
+            "c4bff",
+            0.42,
+            "topic"
+        ],
+        [
+            "c15641",
+            "c141cc",
+            0.5,
+            "topic"
+        ],
+        [
+            "c18912",
+            "c14e7",
+            0.58,
+            "topic"
+        ],
+        [
+            "c1068f",
+            "c16c6c",
+            0.46,
+            "topic"
+        ],
+        [
+            "c2018",
+            "c7bdf",
+            0.62,
+            "topic"
+        ],
+        [
+            "c2018",
+            "c990a",
+            0.6,
+            "topic"
+        ],
+        [
+            "c2018",
+            "c134e8",
+            0.44,
+            "topic"
+        ],
+        [
+            "c2018",
+            "c16c6c",
+            0.5,
+            "topic"
+        ],
+        [
+            "c2018",
+            "c227e6",
+            0.48,
+            "topic"
+        ],
+        [
+            "c873a#p1",
+            "c19141",
+            0.4,
+            "topic"
+        ],
+        [
+            "c12b11#p1",
+            "c2315b#p2",
+            0.42,
+            "topic"
+        ],
+        [
+            "c243f0#p1",
+            "c2062d",
+            0.38,
+            "topic"
+        ],
+        [
+            "c4bff#p2",
+            "c18912",
+            0.4,
+            "topic"
+        ],
+        [
+            "c4bff",
+            "c1068f",
+            0.46,
+            "topic"
+        ],
+        [
+            "c4bff",
+            "c19141",
+            0.42,
+            "topic"
+        ],
+        [
+            "c5eb6",
+            "c1165d",
+            0.4,
+            "topic"
+        ],
+        [
+            "c873a",
+            "c15641",
+            0.52,
+            "topic"
+        ],
+        [
+            "c7bdf",
+            "c19141",
+            0.4,
+            "topic"
+        ],
+        [
+            "c990a",
+            "c141cc",
+            0.42,
+            "topic"
+        ],
+        [
+            "c1068f",
+            "c1760a",
+            0.44,
+            "topic"
+        ],
+        [
+            "c1165d",
+            "c227e6",
+            0.4,
+            "topic"
+        ],
+        [
+            "c12b11",
+            "c2315b",
+            0.46,
+            "topic"
+        ],
+        [
+            "c134e8",
+            "c18912",
+            0.48,
+            "topic"
+        ],
+        [
+            "c16c6c",
+            "c18912",
+            0.44,
+            "topic"
+        ],
+        [
+            "c19141",
+            "c2113f",
+            0.42,
+            "topic"
+        ],
+        [
+            "c2062d",
+            "c227e6",
+            0.4,
+            "topic"
+        ],
+        [
+            "c64ef",
+            "c18912",
+            0.42,
+            "topic"
+        ],
+        [
+            "c243f0",
+            "c1760a",
+            0.38,
+            "topic"
+        ],
+        [
+            "c5eb6",
+            "c64ef",
+            0.44,
+            "topic"
+        ],
+        [
+            "c64ef",
+            "c7bdf",
+            0.42,
+            "topic"
+        ],
+        [
+            "c990a#p2",
+            "c1165d",
+            0.46,
+            "topic"
+        ],
+        [
+            "c2113f",
+            "c2315b",
+            0.43,
+            "topic"
+        ],
+        [
+            "c227e6",
+            "c243f0",
+            0.41,
+            "topic"
+        ],
+        [
+            "c141cc#p1",
+            "c15641",
+            0.45,
+            "topic"
+        ],
+        [
+            "c1068f#p2",
+            "c16c6c",
+            0.4,
+            "topic"
+        ],
+        [
+            "c19141#p2",
+            "c1760a",
+            0.44,
+            "topic"
+        ]
+    ]
+}

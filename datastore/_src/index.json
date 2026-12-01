@@ -1,0 +1,67 @@
+{
+  "version": 2,
+  "generatedAt": "2026-12-01T07:26:27.659Z",
+  "note": "概念星云目录，由 scripts/build-datastore-index.mjs 扫描 datastore/*.json 生成。页面「数据」按钮读的就是这份。",
+  "items": [
+    {
+      "slug": "first-principles",
+      "file": "first-principles.json",
+      "name": "第一性原理 · 概念星云",
+      "subject": "亚里士多德的第一性原理",
+      "clusters": 4,
+      "points": 70,
+      "edges": 102,
+      "sizeKB": 39,
+      "heavy": false,
+      "builtAt": "2026-11-30",
+      "subtitle": "从「实体自存」到「四因」再到现代还原论：一条可点开、可遨游的推导链",
+      "summary": "四团：存在论地基（实体 / 质料形式 / 潜能现实）· 认识论路径（归纳 / 直观 / 辩证）· 推理结构（四因 / 三段论 / 证明）· 现代回声（还原 / 涌现 / 误用）。地基是「实体自存」与「前提不可自证」。",
+      "spec": "_src/first-principles.spec.json"
+    },
+    {
+      "slug": "artificial-intelligence",
+      "file": "artificial-intelligence.json",
+      "name": "人工智能 · 概念星云",
+      "subject": "人工智能",
+      "clusters": 5,
+      "points": 116,
+      "edges": 166,
+      "sizeKB": 77,
+      "heavy": false,
+      "builtAt": "2026-12-01",
+      "subtitle": "从计算的热力学约束，到学习与数据的信息约束，再到表示、人的带宽与成本结构：五层地基与十六条推演链",
+      "summary": "五团：物理地基（计算耗散 / 离散化 / 存储层级）· 学习与数据（压缩泛化 / 无免费午餐 / 误差分解 / 分布支撑 / 部署漂移）· 表示与规模（表示决定可学性 / 幂律 / 监督带宽）· 人的约束与对齐（注意力 / 校准信任 / 目标不可形式化）· 经济与激励（边际成本 / 激励决定供给）。地基是「计算是物理过程」与「学习是在有限样本上压出规律」。",
+      "spec": "_src/artificial-intelligence.spec.json"
+    },
+    {
+      "slug": "laravel-architecture",
+      "file": "laravel-architecture.json",
+      "name": "Laravel 功能结构 · 依赖星云",
+      "subject": "Laravel 框架核心（Illuminate）的功能结构与依赖关系",
+      "clusters": 6,
+      "points": 154,
+      "edges": 216,
+      "sizeKB": 108,
+      "heavy": false,
+      "builtAt": "2026-12-01",
+      "subtitle": "以真实源码为据：被实现过的接口为恒星，被引用过的类为行星，类方法为卫星，连线遵循 implements 与模块协作依赖",
+      "summary": "六团：内核与容器（Container / Application / DeferrableProvider）· 路由与请求（Registrar / UrlGenerator / Kernel）· 事件与队列（Dispatcher / Queue / ShouldQueue）· 数据与集合（Enumerable / Arrayable / Jsonable / ConnectionInterface）· 缓存与配置（Cache Repository / Config Repository / Store / Encrypter）· 验证与授权（Factory / Gate / Rule / Authenticatable）。恒星是真实源码中被实现过的接口，行星是实现它的被引用类，卫星是类方法；连线遵循 implements 推导与跨模块调用依赖。",
+      "spec": "_src/laravel-architecture.spec.json"
+    },
+    {
+      "slug": "laravel-mega-architecture",
+      "file": "laravel-mega-architecture.json",
+      "name": "Laravel 功能结构 · 超大依赖星云",
+      "subject": "Laravel vendor 全量源码的接口-类-方法依赖网络",
+      "clusters": 22,
+      "points": 12320,
+      "edges": 14337,
+      "sizeKB": 9902,
+      "heavy": true,
+      "builtAt": "2026-12-01",
+      "subtitle": "基于 vendor 全量源码：被实现过的接口为恒星，被引用过的类为行星，真实类方法为卫星，连线按 implements 与共享依赖",
+      "summary": "22 团 / 220 恒星系：恒星是 vendor 中被实现过的接口（618 个里取 220），行星是被引用过的类（1100 个，按 implements 与引用数分配），卫星是真实源码方法（11000 个）。连线按 implements 推导、顶级模块内参照与卫星级协作弱相关。规模约为标准星云的 80 倍，点边比 1.16，渲染较重。",
+      "spec": "_src/laravel-mega-architecture.spec.json"
+    }
+  ]
+}

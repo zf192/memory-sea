@@ -102,6 +102,11 @@
   #side button.hitfx.on { background: rgba(120, 230, 255, .32); color: #fff; }
   #side button.music { background: rgba(255, 140, 190, .13); color: #ffc6de; border-color: rgba(255, 140, 190, .3); }
   #side button.music.on { background: rgba(255, 140, 190, .32); color: #fff; }
+  #side button.data { background: rgba(150, 230, 190, .13); color: #bfe9d4; border-color: rgba(150, 230, 190, .3);
+                      font-weight: 700; letter-spacing: .08em; }
+  #side button.data.open { background: rgba(150, 230, 190, .3); color: #fff;
+                           box-shadow: 0 2px 6px rgba(0, 0, 0, .24), 0 12px 26px -6px rgba(0, 0, 0, .5);
+                           transform: translateY(-1px); }
 
   .fxpanel { top: 16px; right: 86px; width: 344px; padding: 10px 12px 12px; display: none; max-height: 74vh; }
   .fxpanel.on { display: block; }
@@ -243,14 +248,17 @@
   body[data-my] #tools button.fly,
   body[data-my] #side button.fx,
   body[data-my] #side button.hitfx,
+  body[data-my] #side button.data,
   body[data-my] #side button.music { background: var(--my-soft); color: var(--my-accent); }
   body[data-my] #tools button.fly:hover,
   body[data-my] #side button.fx:hover,
   body[data-my] #side button.hitfx:hover,
+  body[data-my] #side button.data:hover,
   body[data-my] #side button.music:hover { background: var(--my-soft2); }
   body[data-my] #tools button.fly.on,
   body[data-my] #side button.fx.on,
   body[data-my] #side button.hitfx.on,
+  body[data-my] #side button.data.on,
   body[data-my] #side button.music.on { background: var(--my-accent); color: var(--my-ink);
     box-shadow: 0 1px 2px rgba(0, 0, 0, .16), 0 8px 20px -5px var(--my-glow); }
 
@@ -362,17 +370,68 @@
   body[data-my] #side button.my.open { box-shadow: 0 2px 6px rgba(0, 0, 0, .22), 0 12px 28px -6px var(--my-glow);
                                        transform: translateY(-1px); }
 
+  /* 原版配色也给一份 accent/ink：数据面板的选中态不能退回「浅灰底 + 深灰字」 */
+  :root { --my-accent: #a8c7fa; --my-ink: #0d1320; --my-text: #e7eeff; --my-dim: #8e9ab5;
+          --my-line: rgba(140, 180, 255, .18); }
+
+  /* 数据面板：datastore 里每份 json 一行，样式沿用 MY 的 sheet 语言 */
+  #dataPanel { top: 16px; right: 86px; width: 348px; padding: 12px 14px 12px; display: none;
+               max-height: min(88vh, 720px); z-index: 4; }
+  #dataPanel.on { display: block; animation: myIn .42s var(--my-spring) both; }
+  #dataPanel .dhead { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  #dataPanel .dhead b { font-size: 12px; letter-spacing: .18em; font-weight: 700; color: var(--my-accent); }
+  #dataPanel .dhead .cnt { margin-left: auto; font-size: 11px; color: var(--my-dim); }
+  #dataList { display: flex; flex-direction: column; gap: 6px; overflow: auto;
+              max-height: calc(min(88vh, 720px) - 122px); padding-right: 2px; }
+  #dataList::-webkit-scrollbar { width: 6px; }
+  #dataList::-webkit-scrollbar-track { background: transparent; }
+  #dataList::-webkit-scrollbar-thumb { background: var(--my-line, rgba(120, 160, 255, .18)); border-radius: 999px; }
+  .dsrc { display: flex; flex-direction: column; gap: 4px; padding: 9px 11px 8px; cursor: pointer;
+          text-align: left; color: var(--my-text); font-family: inherit; border: 0; border-radius: 13px;
+          background: rgba(255, 255, 255, .07);
+          box-shadow: 0 1px 0 rgba(255, 255, 255, .045) inset, 0 1px 2px rgba(0, 0, 0, .18),
+                      0 4px 12px -6px rgba(0, 0, 0, .38);
+          transition: transform .18s var(--my-spring), background .22s var(--my-spring),
+                      box-shadow .22s var(--my-spring); }
+  .dsrc:hover { background: rgba(255, 255, 255, .11);
+                box-shadow: 0 2px 4px rgba(0, 0, 0, .18), 0 10px 22px -8px rgba(0, 0, 0, .45); }
+  .dsrc:active { transform: scale(.985); }
+  .dsrc.on { background: var(--my-accent, rgba(255, 255, 255, .18)); color: var(--my-ink, #10131a);
+             box-shadow: 0 2px 5px rgba(0, 0, 0, .22), 0 12px 26px -8px var(--my-glow, rgba(0, 0, 0, .45)); }
+  .dsrc .dt { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; line-height: 1.3;
+              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dsrc .dm { display: flex; gap: 8px; font-size: 10px; color: var(--my-dim); letter-spacing: .02em;
+              white-space: nowrap; overflow: hidden; }
+  .dsrc.on .dm { color: var(--my-ink); opacity: .66; }
+  .dsrc .dchip { flex: none; padding: 1px 5px; border-radius: 999px; font-size: 8.5px; font-weight: 700;
+                 letter-spacing: .06em; background: rgba(255, 255, 255, .13); }
+  .dsrc.on .dchip { background: rgba(0, 0, 0, .12); }
+  #dataPanel .dfoot { margin-top: 9px; font-size: 10px; line-height: 1.5; letter-spacing: .02em;
+                      color: var(--my-dim); opacity: .8; }
+  #dataPanel .dstate { padding: 20px 4px; text-align: center; font-size: 11.5px; line-height: 1.7;
+                       color: var(--my-dim); }
+  #dataPanel .dstate button { margin-top: 9px; padding: 5px 15px; font-family: inherit; font-size: 11.5px;
+    color: var(--my-accent); background: rgba(255, 255, 255, .09); border: 0; border-radius: 999px; cursor: pointer; }
+  #dataPanel .dstate button:hover { background: rgba(255, 255, 255, .16); }
+  body[data-my] .dsrc { background: var(--my-soft); color: var(--my-text); }
+  body[data-my] .dsrc:hover { background: var(--my-soft2); }
+  body[data-my] .dsrc.on { background: var(--my-accent); color: var(--my-ink); }
+  body[data-my] #dataPanel .dstate button { background: var(--my-soft2); }
+
   @media (max-width: 640px) {
-    #myPanel { left: 12px; right: 12px; width: auto; top: auto; bottom: 12px; max-height: 78vh;
+    #myPanel, #dataPanel { left: 12px; right: 12px; width: auto; top: auto; bottom: 12px; max-height: 78vh;
                border-radius: 26px; }
     #myGrid { max-height: calc(78vh - 74px); grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    #dataList { max-height: calc(78vh - 118px); gap: 5px; }
     .mycard { padding: 7px 7px 6px; gap: 4px; border-radius: 12px; }
     .mycard .myname { font-size: 11.5px; }
     .mycard .myen { font-size: 8px; }
+    .dsrc { padding: 8px 10px 7px; border-radius: 12px; }
+    .dsrc .dt { font-size: 12px; }
     #myPanel .myfoot { font-size: 9.5px; margin-top: 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    #myPanel.on { animation: none; }
+    #myPanel.on, #dataPanel.on { animation: none; }
     .mycard, body[data-my] #tools button { transition: none; }
   }
 </style>
@@ -443,6 +502,7 @@
   <button id="btnFX" class="fx" title="换一种整体光效">光效</button>
   <button id="btnHitFX" class="hitfx" title="换一种「击中节点」时的爆闪样式">击中</button>
   <button id="btnMY" class="my" title="MY · 10 套 Material You × iOS 皮肤">MY</button>
+  <button id="btnData" class="data" title="数据 · 切换 datastore 里的概念星云">数据</button>
   <button id="btnMusic" class="music" title="Lost and Found (Slowed) - XdrianGM">♪</button>
 </div>
 
@@ -464,6 +524,12 @@
   </div>
   <div id="myGrid"></div>
   <div class="myfoot">20 套 Material You · iOS 交互 · 微软雅黑</div>
+</div>
+
+<div class="hud" id="dataPanel">
+  <div class="dhead"><b>数据</b><span class="cnt" id="dataCount">—</span></div>
+  <div id="dataList"></div>
+  <div class="dfoot" id="dataFoot">datastore 里有多少份 json，这里就有多少个数据源 · 新加的跑 npm run build:datastore 就进清单</div>
 </div>
 
 <iframe id="bgm" title="网易云音乐外链播放器" allow="autoplay" scrolling="no" frameborder="no"></iframe>
@@ -1301,9 +1367,11 @@
     const custom = !!(meta && meta.kind !== 'builtin');
     elSceneTag.classList.toggle('on', custom);
     if (!custom) return;
-    elSceneTagName.textContent = `${shortName(meta.label)} · ${points.length} 点`;
-    elSceneTag.title = (meta.kind === 'url' ? `数据来自 ${meta.label}` : `数据来自你拖入的 ${shortName(meta.label)}`) +
-      '，点一下换回内置的 data/scene.json';
+    const where = meta.kind === 'url' ? `数据来自 ${meta.label}`
+      : meta.kind === 'datastore' ? `数据来自 datastore/${meta.file}`
+        : `数据来自你拖入的 ${shortName(meta.label)}`;
+    elSceneTagName.textContent = `${meta.kind === 'datastore' ? meta.label : shortName(meta.label)} · ${points.length} 点`;
+    elSceneTag.title = where + '，点一下换回内置的 data/scene.json';
   }
 
   // 拖进来的这份存进 IndexedDB：刷新、关标签页再回来都还在，不用每次重拖。
@@ -1369,6 +1437,7 @@
     file.text().then((text) => {
       const meta = { kind: 'file', label: file.name };
       if (importScene(text, meta, false)) {
+        setSceneParam('');            // 拖进来的这份就地生效，别再被地址栏里的 ?scene= 盖回去
         idbSet('custom', { name: file.name, size: file.size, savedAt: Date.now(), text }).catch(() => {});
       }
     }).catch((error) => toast('读不了这个文件：' + String(error.message).slice(0, 60)));
@@ -1412,18 +1481,239 @@
     await load(false);
   }
 
+  // 地址栏跟着数据走：换成哪一份，?scene= 就带哪一份 —— 刷新能还原，也能整条链接发给别人
+  function setSceneParam(value) {
+    if (value) params.set('scene', value); else params.delete('scene');
+    sceneOverrideUrl = value ? new URL(value, location.href).href : '';
+    try {
+      // 斜杠不进百分号编码：?scene=datastore/xxx.json 比 %2F 好读，也方便手改
+      const q = params.toString().replace(/%2F/gi, '/');
+      history.replaceState(null, '', location.pathname + (q ? '?' + q : ''));
+    } catch (e) { /* file:// 下不让改 */ }
+  }
+
   // 点标签换回内置数据（顺带把 ?scene= 和存档一起清掉，免得下次又被盖回去）
   elSceneTag.addEventListener('click', () => {
-    sceneOverrideUrl = '';
-    if (params.get('scene')) {
-      params.delete('scene');
-      try { history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '')); } catch (e) { /* file:// 下不让改 */ }
-    }
+    setSceneParam('');
     idbDel('custom');
     setSceneSource(null);
     toast('换回内置的 data/scene.json');
     load(false);
   });
+
+  // ---------- 数据源：datastore 里每份 json 就是一个数据源 ----------
+  // 清单（datastore/_src/index.json）不跟页面一起下：先照常渲染内置记忆海，
+  // 打开 5 秒后才去取；点「数据」按钮则立刻取。星云 json 本身只在你选中它时才下载。
+  const DATA_INDEX_URL = new URL('datastore/_src/index.json', location.href).href;
+  const DATA_DIR_URL = new URL('datastore/', location.href).href;
+  const DATA_LAZY_MS = 5000;
+  const DEFAULT_DATA_FOOT = 'datastore 里有多少份 json，这里就有多少个数据源 · 新加的跑 npm run build:datastore 就进清单';
+  const btnData = document.getElementById('btnData');
+  const dataPanel = document.getElementById('dataPanel');
+  const dataList = document.getElementById('dataList');
+  const dataCount = document.getElementById('dataCount');
+  const dataFoot = document.getElementById('dataFoot');
+  let dataIndex = null;      // { items: [...] }
+  let dataLoading = null;    // 正在取清单的 Promise，连点不会发出好几份
+  let dataBusy = '';         // 正在下载的那份（文件名），用于先标上「选中」
+
+  // 当前生效的数据源：'' = 内置记忆海；'xxx.json' = datastore 里那份；别的 = 拖进来的自定义文件
+  function activeDataKey() {
+    if (dataBusy) return dataBusy;
+    if (sceneSource && sceneSource.kind === 'file') return '__custom__';
+    const m = String(sceneOverrideUrl || '').match(/datastore\/([^/?#]+\.json)/i);
+    return m ? m[1] : '';
+  }
+
+  function ensureDataIndex(force) {
+    if (dataIndex && !force) return Promise.resolve(dataIndex);
+    if (dataLoading) return dataLoading;
+    dataFoot.textContent = '读取 datastore 目录…';
+    dataLoading = fetch(DATA_INDEX_URL, { cache: 'no-cache' })
+      .then((res) => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then((json) => {
+        const items = (json && Array.isArray(json.items) ? json.items : [])
+          .filter((it) => it && typeof it.file === 'string' && /\.json$/i.test(it.file));
+        dataIndex = { items, at: Date.now() };
+        dataFoot.textContent = DEFAULT_DATA_FOOT;
+        // ?scene=datastore/xxx.json 进来时只能先显示文件名，清单到手后把标签补成正式名字
+        const fromUrl = String(sceneOverrideUrl || '').match(/datastore\/([^/?#]+\.json)/i);
+        const hit = fromUrl && items.find((it) => it.file === fromUrl[1]);
+        if (hit && sceneSource && sceneSource.kind === 'url') {
+          setSceneSource({ kind: 'datastore', label: hit.name, file: hit.file });
+        }
+        return dataIndex;
+      })
+      .catch((error) => {
+        dataIndex = null;
+        dataFoot.textContent = DEFAULT_DATA_FOOT;
+        throw error;
+      })
+      .finally(() => { dataLoading = null; });
+    return dataLoading;
+  }
+
+  function markActiveData() {
+    const key = activeDataKey();
+    dataList.querySelectorAll('.dsrc').forEach((row) => row.classList.toggle('on', row.dataset.key === key));
+  }
+
+  function dataRow(key, title, meta, chip) {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'dsrc' + (activeDataKey() === key ? ' on' : '');
+    row.dataset.key = key;
+    const head = document.createElement('span');
+    head.className = 'dt';
+    head.textContent = title;
+    if (chip) {
+      const tag = document.createElement('span');
+      tag.className = 'dchip';
+      tag.textContent = chip;
+      head.append(tag);
+    }
+    const sub = document.createElement('span');
+    sub.className = 'dm';
+    sub.textContent = meta;
+    row.append(head, sub);
+    return row;
+  }
+
+  function dataStateBox(text, detail, retry) {
+    const box = document.createElement('div');
+    box.className = 'dstate';
+    box.textContent = text;
+    if (detail) {
+      const line = document.createElement('div');
+      line.style.cssText = 'margin-top:4px;font-size:10.5px;opacity:.72';
+      line.textContent = detail;
+      box.append(line);
+    }
+    if (retry) {
+      const btn = document.createElement('button');
+      btn.textContent = '重试';
+      btn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        dataIndex = null;
+        openDataPanel(true);
+      });
+      box.append(document.createElement('br'), btn);
+    }
+    return box;
+  }
+
+  function renderDataPanel(state, error) {
+    dataList.innerHTML = '';
+    if (state === 'loading') {
+      dataCount.textContent = '读取中…';
+      dataList.append(dataStateBox('正在读取 datastore 目录…'));
+      return;
+    }
+    if (state === 'error') {
+      dataCount.textContent = '不可用';
+      dataList.append(dataStateBox(
+        '读不到数据目录',
+        String((error && error.message) || error).slice(0, 72),
+        true,
+      ));
+      return;
+    }
+    const items = dataIndex ? dataIndex.items : [];
+    dataCount.textContent = `${items.length + 1} 个`;
+    const builtin = dataRow('', '记忆海 · 内置', 'data/scene.json · 工作日志与产物');
+    builtin.addEventListener('click', (event) => { event.stopPropagation(); loadBuiltin(); });
+    dataList.append(builtin);
+    for (const item of items) {
+      const size = item.sizeKB >= 1024 ? (item.sizeKB / 1024).toFixed(1) + ' MB' : (item.sizeKB || 0) + ' KB';
+      const meta = [`${item.points || 0} 点`, `${item.edges || 0} 线`, `${item.clusters || 0} 团`, size].join(' · ');
+      const row = dataRow(item.file, item.name || item.file, meta, item.heavy ? '重' : '');
+      if (item.subtitle || item.summary) {
+        row.title = String(item.subtitle || item.summary || '');
+      }
+      if (item.heavy) row.title += ' · 数据量很大，载入与渲染会慢几秒';
+      row.addEventListener('click', (event) => { event.stopPropagation(); loadDataSource(item); });
+      dataList.append(row);
+    }
+  }
+
+  function openDataPanel(force) {
+    dataPanel.classList.add('on');
+    btnData.classList.add('open');
+    if (!dataBusy) dataFoot.textContent = DEFAULT_DATA_FOOT;
+    if (dataIndex && !force) { renderDataPanel('ok'); return; }
+    renderDataPanel('loading');
+    ensureDataIndex(force)
+      .then(() => renderDataPanel('ok'))
+      .catch((error) => renderDataPanel('error', error));
+  }
+  function closeDataPanel() {
+    dataPanel.classList.remove('on');
+    btnData.classList.remove('open');
+  }
+
+  async function loadBuiltin() {
+    dataBusy = '';
+    setSceneParam('');
+    idbDel('custom');
+    setSceneSource(null);
+    markActiveData();
+    dataFoot.textContent = '正在载入内置记忆海…';
+    await load(false);
+    dataFoot.textContent = DEFAULT_DATA_FOOT;
+    if (points.length) toast(`已换回内置记忆海 · ${points.length} 点`);
+  }
+
+  async function loadDataSource(item) {
+    if (!item || !item.file) return;
+    const label = item.name || item.file;
+    const url = new URL(item.file, DATA_DIR_URL).href;
+    dataBusy = item.file;
+    markActiveData();
+    dataFoot.textContent = `载入 ${label}…` + (item.heavy ? `（${(item.sizeKB / 1024).toFixed(1)} MB，稍等几秒）` : '');
+    try {
+      const res = await fetch(url, { cache: 'no-cache' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const text = await res.text();
+      const meta = { kind: 'datastore', label, file: item.file };
+      const ok = importScene(text, meta, true);
+      dataBusy = '';
+      if (!ok) { markActiveData(); dataFoot.textContent = DEFAULT_DATA_FOOT; return; }
+      setSceneParam('datastore/' + item.file);
+      markActiveData();
+      dataFoot.textContent = `已切到 ${label} · ${points.length} 点 / ${edges.length} 线`;
+      toast(`已换成 ${label} · ${points.length} 点`);
+    } catch (error) {
+      dataBusy = '';
+      markActiveData();
+      dataFoot.textContent = DEFAULT_DATA_FOOT;
+      toast(`取不到 ${label}：${String((error && error.message) || error).slice(0, 56)}`);
+    }
+  }
+
+  // 打开数据面板 = 用户要挑数据、看结构，先把自动巡游交还给人（否则镜头会一直往单颗星里钻）
+  btnData.addEventListener('click', (event) => {
+    event.stopPropagation();
+    autoLoop = false;
+    if (flight.mode) stopFlight();     // 镜头别再飘，先把画面停住再挑数据
+    openPanel('data');
+  });
+  document.addEventListener('click', (event) => {
+    if (!dataPanel.classList.contains('on')) return;
+    const el = event.target;
+    if (el && el.closest && (el.closest('#dataPanel') || el.closest('#btnData'))) return;
+    closeDataPanel();
+  });
+
+  // 5 秒后才取清单：这 5 秒里页面不发任何 datastore 请求，先把记忆海画出来
+  setTimeout(() => {
+    if (dataIndex) return;
+    ensureDataIndex()
+      .then(() => { if (dataPanel.classList.contains('on')) renderDataPanel('ok'); })
+      .catch(() => { /* 取不到就算了，点按钮时会再试并给出提示 */ });
+  }, DATA_LAZY_MS);
 
   function dragPayload(event) {
     const dt = event.dataTransfer;
@@ -3778,6 +4068,7 @@
       if (event.key === 'ArrowUp') { event.preventDefault(); stepStar(-1); return; }
       if (event.key === 'ArrowDown') { event.preventDefault(); stepStar(1); return; }
     }
+    if (event.key === 'Escape' && dataPanel.classList.contains('on')) { closeDataPanel(); return; }
     if (event.key === 'Escape' && flight.mode) stopFlight();
     if (event.key === 'u' || event.key === 'U') setUIHidden(!uiHidden);
     if (event.key === 'l' || event.key === 'L') {
@@ -4129,13 +4420,17 @@
     const showFx = which === 'fx' && !fxPanel.classList.contains('on');
     const showHit = which === 'hit' && !hitPanel.classList.contains('on');
     const showMy = which === 'my' && !myPanel.classList.contains('on');
+    const showData = which === 'data' && !dataPanel.classList.contains('on');
     fxPanel.classList.toggle('on', showFx);
     hitPanel.classList.toggle('on', showHit);
     myPanel.classList.toggle('on', showMy);
+    dataPanel.classList.toggle('on', showData);
     btnFX.classList.toggle('on', showFx);
     btnHitFX.classList.toggle('on', showHit);
     btnMY.classList.toggle('open', showMy);
+    btnData.classList.toggle('open', showData);
     if (showHit) previewHit();
+    if (showData) openDataPanel();
   }
   btnFX.addEventListener('click', (event) => { event.stopPropagation(); openPanel('fx'); });
   btnHitFX.addEventListener('click', (event) => { event.stopPropagation(); openPanel('hit'); });
