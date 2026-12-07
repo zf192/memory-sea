@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": "2026-12-07T08:46:24.748Z",
+  "generatedAt": "2026-12-07T08:49:09.843Z",
   "note": "概念星云目录，由 scripts/build-datastore-index.mjs 扫描 datastore/*.json 生成。页面「数据」按钮读的就是这份。",
   "items": [
     {
@@ -77,21 +77,6 @@
       "subtitle": "24 个星云团：215 条地基命题做恒星，1008 条推演机制做行星，一万余条可核对的解剖与力学事实做卫星；连线按纵向推导、横向参照与同源互证生成",
       "summary": "二十四团：结缔组织本体 · 基质与纤维 · 细胞与力学信号 · 张力完整性 · 肌筋膜链 · 力传导与杠杆 · 关节运动学 · 稳定与平衡 · 呼吸力学 · 步态与位移 · 姿态与重力 · 神经筋膜 · 黏弹性与流变 · 疼痛与敏化 · 适应与训练 · 手法与剂量 · 影像与测量 · 临床常见病症 · 筋膜与内脏 · 发育与老化 · 运动专项 · 证据与误区 · 诊疗决策 · 环境与生活方式。地基是「结缔组织是张拉整体的一部分」与「力沿刚度路径传导」。卫星全部来自真实解剖实体：肌肉起点止点作用神经、骨性标志、关节闭合位与终末感、韧带张力终末、筋膜链站点、肌腱四层附着点带、神经三层被膜、触发点牵涉区、特殊检查操作与阳性征、训练动作的退阶与变式。",
       "spec": "_src/fascia-first-principles.spec.json"
-    },
-    {
-      "slug": "hyperf-mega-architecture",
-      "file": "hyperf-mega-architecture.json",
-      "name": "Hyperf 框架结构 · 命名空间/接口/类星云",
-      "subject": "Hyperf 框架结构",
-      "clusters": 22,
-      "points": 12320,
-      "edges": 14367,
-      "sizeKB": 10230,
-      "heavy": true,
-      "builtAt": "2026-12-01",
-      "subtitle": "基于 hyperf-skeleton 全量源码：命名空间为恒星，接口为行星，类与抽象类为卫星，连线按命名空间层级、implements、use 与共享依赖",
-      "summary": "基于 hyperf-skeleton 全量源码：命名空间为恒星，接口为行星，类与抽象类为卫星，连线按命名空间层级、implements、use 与共享依赖",
-      "spec": "_src/hyperf-mega-architecture.spec.json"
     }
   ]
 }
