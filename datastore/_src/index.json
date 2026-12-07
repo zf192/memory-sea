@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": "2026-12-07T07:46:35.531Z",
+  "generatedAt": "2026-12-07T08:46:24.748Z",
   "note": "概念星云目录，由 scripts/build-datastore-index.mjs 扫描 datastore/*.json 生成。页面「数据」按钮读的就是这份。",
   "items": [
     {
@@ -32,6 +32,21 @@
       "subtitle": "从计算的热力学约束，到学习与数据的信息约束，再到表示、人的带宽与成本结构：五层地基与十六条推演链",
       "summary": "五团：物理地基（计算耗散 / 离散化 / 存储层级）· 学习与数据（压缩泛化 / 无免费午餐 / 误差分解 / 分布支撑 / 部署漂移）· 表示与规模（表示决定可学性 / 幂律 / 监督带宽）· 人的约束与对齐（注意力 / 校准信任 / 目标不可形式化）· 经济与激励（边际成本 / 激励决定供给）。地基是「计算是物理过程」与「学习是在有限样本上压出规律」。",
       "spec": "_src/artificial-intelligence.spec.json"
+    },
+    {
+      "slug": "openclaw-tool-calling",
+      "file": "openclaw-tool-calling.json",
+      "name": "openclaw 工具调用链 · 第一性原理星云",
+      "subject": "大模型如何驱动 openclaw 调用系统 API",
+      "clusters": 20,
+      "points": 6200,
+      "edges": 8680,
+      "sizeKB": 4293,
+      "heavy": true,
+      "builtAt": "2026-12-07",
+      "subtitle": "20 个星云团：103 条地基命题做恒星，451 条推演机制做行星，5646 个真实代码实体做卫星；卫星数按链条深度动态分配，恒星系规模刻意不齐",
+      "summary": "二十团：协议层（token→结构化调用）· 工具面（可见性即权限）· 参数（不可信输入）· 策略链（判定顺序即安全属性）· 审批（人在回路）· 执行（副作用发生处）· 文件改动 · 结果回传 · 会话与上下文 · 网关与作用域 · MCP 与插件 · 多智能体 · 定时自动化 · 出站网络 · 凭证密钥 · 审计追踪 · 失败恢复 · 成本限额 · 工具设计学 · 端到端。地基是「模型只产出文本，宿主才碰系统」与「判定顺序本身就是安全属性」。卫星取自 openclaw 源码：441 个网关方法、54 个工具、agent-tools.before-tool-call 策略链、审批租约、沙箱挂载、审计事件等，详情面板带真实文件路径与行号。",
+      "spec": "_src/openclaw-tool-calling.spec.json"
     },
     {
       "slug": "laravel13-first-principles",
