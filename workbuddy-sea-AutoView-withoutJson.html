@@ -102,6 +102,11 @@
   #side button.hitfx.on { background: rgba(120, 230, 255, .32); color: #fff; }
   #side button.music { background: rgba(255, 140, 190, .13); color: #ffc6de; border-color: rgba(255, 140, 190, .3); }
   #side button.music.on { background: rgba(255, 140, 190, .32); color: #fff; }
+  /* 「下一首」是动作不是开关：不跟着变实心，只在按下的瞬间亮一下 */
+  #side button.music.next { padding: 4px 8px; font-size: 11px; letter-spacing: .06em;
+                            background: rgba(255, 140, 190, .07); color: #d9a4bb; }
+  #side button.music.next:hover { background: rgba(255, 140, 190, .2); color: #ffd9e8; }
+  #side button.music.next:active { background: rgba(255, 140, 190, .34); color: #fff; }
   #side button.data { background: rgba(150, 230, 190, .13); color: #bfe9d4; border-color: rgba(150, 230, 190, .3);
                       font-weight: 700; letter-spacing: .08em; }
   #side button.data.open { background: rgba(150, 230, 190, .3); color: #fff;
@@ -503,7 +508,8 @@
   <button id="btnHitFX" class="hitfx" title="换一种「击中节点」时的爆闪样式">击中</button>
   <button id="btnMY" class="my" title="MY · 10 套 Material You × iOS 皮肤">MY</button>
   <button id="btnData" class="data" title="数据 · 切换 datastore 里的概念星云">数据</button>
-  <button id="btnMusic" class="music" title="Lost and Found (Slowed) - XdrianGM">♪</button>
+  <button id="btnMusic" class="music" title="♪ 音乐 · 网易外链 5 首轮着放">♪</button>
+  <button id="btnNext" class="music next" title="下一首 · 也可以按 N">下一首</button>
 </div>
 
 <div class="hud fxpanel" id="fxPanel">
@@ -536,7 +542,7 @@
 <div id="toast"></div>
 <div id="dropMask"><div class="box"><b>松手，换这一份场景</b><span>只读你本机的文件，不上传 · 也可以拖一个 json 链接进来</span></div></div>
 
-<div id="hint">滚轮缩放 · 拖动旋转 · 点星看原文 · 拖入你的 scene.json 换一份数据 · Esc 退出遨游 · U 界面（隐藏后移到最顶部唤出）/ L 连线</div>
+<div id="hint">滚轮缩放 · 拖动旋转 · 点星看原文 · 拖入你的 scene.json 换一份数据 · Esc 退出遨游 · U 界面（隐藏后移到最顶部唤出）/ L 连线 / M 音乐 / N 下一首</div>
 <div id="error"></div>
 
 <script>
@@ -4075,6 +4081,9 @@
       showLines = !showLines;
       document.getElementById('btnLines').classList.toggle('on', showLines);
     }
+    // M / N：开始-暂停 / 下一首（歌单 5 首轮着放）
+    if (event.key === 'm' || event.key === 'M') { toggleBGM(); return; }
+    if (event.key === 'n' || event.key === 'N') { nextBGM(); return; }
   });
 
   // ---- 界面隐藏：点一下全淡出；只有把鼠标送到屏幕最上沿才唤回来 ----
@@ -4453,17 +4462,27 @@
   } catch {}
   applyFX(FX_LIST[0]);
 
-  // ---- 网易云外链：Lost and Found (Slowed) - XdrianGM ----
-  // 外链播放器在 DOM 里出声，但被 CSS 挪到屏幕外，看不见也点不到
-  const BGM_ID = '2105615378';
-  const BGM_TITLE = 'Lost and Found (Slowed) - XdrianGM';
+  // ---- 网易云外链歌单：5 首轮着放（原来那首 + 新加的 4 首）----
+  // 外链播放器在 DOM 里出声，但被 CSS 挪到屏幕外，看不见也点不到。
+  // 一首放完自动接下一首，最后一首接回第一首；「下一首」按钮 / N 键随时跳。
+  const BGM_TRACKS = [
+    { id: '2741513217', title: 'i love u. - sped up + reverb', artist: 'wiv' },
+    { id: '3370370807', title: 'ELECTROSOULS (Slowed)', artist: 'HARDX / NX!ZE / HRXSTAL' },
+    { id: '3386516840', title: 'matrix (bl studio loop)', artist: 'chrmbchrmb' },
+    { id: '3331059427', title: 'crystal clear - Slowed', artist: 'WHVTHEDUCK' },
+    { id: '2105615378', title: 'Lost and Found (Slowed)', artist: 'XdrianGM' },
+  ];
+  const BGM_COUNT = BGM_TRACKS.length;
   const bgmFrame = document.getElementById('bgm');
   const btnMusic = document.getElementById('btnMusic');
+  const btnNext = document.getElementById('btnNext');
   const elToast = document.getElementById('toast');
   let bgmAudio = null;
   let bgmOn = false;
   let bgmUseFrame = false;
   let bgmAutoArmed = false;   // 打开时自动播放被拦下，正在等用户第一次动手
+  let bgmIdx = 0;             // 歌单里放到第几首
+  let bgmLoaded = -1;         // 音频元素里此刻装的是哪一首，用来决定要不要重设 src
   let toastTimer = 0;
 
   function toast(text) {
@@ -4473,53 +4492,98 @@
     toastTimer = setTimeout(() => elToast.classList.remove('on'), 2800);
   }
 
-  function bgmFramePlay(on) {
-    bgmFrame.src = `https://music.163.com/outchain/player?type=2&id=${BGM_ID}&auto=${on ? 1 : 0}&height=66`;
+  const bgmTrack = () => BGM_TRACKS[bgmIdx];
+  const bgmLabel = (i) => `${i + 1}/${BGM_COUNT} · ${BGM_TRACKS[i].title} — ${BGM_TRACKS[i].artist}`;
+  const bgmUrl = (i) => `https://music.163.com/song/media/outer/url?id=${BGM_TRACKS[i].id}.mp3`;
+
+  function syncBgmUI() {
+    btnMusic.classList.toggle('on', bgmOn);
+    const t = bgmTrack();
+    btnMusic.title = `♪ 音乐 · ${bgmOn ? '正在放' : '已暂停'} ${bgmIdx + 1}/${BGM_COUNT}：`
+      + `${t.title} — ${t.artist} · M 开关 / N 下一首`;
   }
 
-  function startBGM() {
-    if (bgmOn) return;
+  function bgmFramePlay(on) {
+    bgmFrame.src = `https://music.163.com/outchain/player?type=2&id=${bgmTrack().id}&auto=${on ? 1 : 0}&height=66`;
+  }
+
+  // i 可以越界，取模绕回歌单开头
+  function playBgmTrack(i) {
+    const next = ((i % BGM_COUNT) + BGM_COUNT) % BGM_COUNT;
+    const same = next === bgmIdx;
+    bgmIdx = next;
     bgmOn = true;
-    btnMusic.classList.add('on');
-    toast(`♪ ${BGM_TITLE}`);
+    syncBgmUI();
+    toast(`♪ ${bgmLabel(bgmIdx)}`);
     if (bgmUseFrame) { bgmFramePlay(true); return; }
     if (!bgmAudio) {
-      const a = new Audio(`https://music.163.com/song/media/outer/url?id=${BGM_ID}.mp3`);
-      a.loop = true;
+      const a = new Audio();
+      a.loop = false;          // 现在是歌单，由 ended 接下一首，不再单曲循环
       a.volume = 0.6;
       a.preload = 'auto';
-      bgmAudio = a;
+      a.addEventListener('ended', () => {
+        if (bgmOn && bgmAudio === a) playBgmTrack(bgmIdx + 1);   // 一首放完自动接下一首
+      });
       a.addEventListener('error', () => {
-        bgmAudio = null;
+        if (!bgmOn || bgmAudio !== a) return;
+        // 换歌时上一条请求被打断（MEDIA_ERR_ABORTED）不算失败，别误判成「取不到」
+        if (a.error && a.error.code === 1) return;
+        // 某首真取不到（版权 / 下架 / 网络）：退到外链播放器，这首还能听
+        bgmLoaded = -1;
         bgmUseFrame = true;
         bgmFramePlay(true);
-      }, { once: true });
+      });
+      bgmAudio = a;
+    }
+    if (!same || bgmLoaded !== bgmIdx) {
+      bgmAudio.src = bgmUrl(bgmIdx);
+      bgmLoaded = bgmIdx;
     }
     bgmAudio.play().catch((error) => {
       if (error && error.name === 'NotAllowedError') {
         // 浏览器拦了自动播放：留着这个元素，等下一次点击再放
         bgmOn = false;
-        btnMusic.classList.remove('on');
+        syncBgmUI();
         toast(bgmAutoArmed ? '点一下画面，音乐就响' : '浏览器拦了自动播放，点右下 ♪ 再放一次');
         return;
       }
-      bgmAudio = null;
+      // 连点「下一首」会把上一首的 play() 打断，这种 AbortError 不是失败
+      if (error && error.name === 'AbortError') return;
       bgmUseFrame = true;
       bgmFramePlay(true);
     });
   }
 
+  function startBGM() {
+    if (bgmOn) return;
+    playBgmTrack(bgmIdx);
+  }
+
   function stopBGM() {
     bgmOn = false;
-    btnMusic.classList.remove('on');
+    syncBgmUI();
     if (bgmAudio) bgmAudio.pause();
     if (bgmUseFrame) bgmFramePlay(false);
   }
 
+  function nextBGM() {
+    if (!bgmOn) { playBgmTrack(bgmIdx); return; }   // 还没放：先把这首放起来，别白白跳过
+    playBgmTrack(bgmIdx + 1);
+  }
+
+  function toggleBGM() {
+    if (bgmOn) stopBGM(); else startBGM();
+  }
+
   btnMusic.addEventListener('click', (event) => {
     event.stopPropagation();
-    if (bgmOn) stopBGM(); else startBGM();
+    toggleBGM();
   });
+  btnNext.addEventListener('click', (event) => {
+    event.stopPropagation();
+    nextBGM();
+  });
+  syncBgmUI();
 
   // ---- 打开就放音乐：先直接试一次；被浏览器拦了，就在用户第一次动手时补放 ----
   // 浏览器规定「有声音的播放」必须有一次用户手势，代码绕不过去，所以这里的做法是：
@@ -4530,14 +4594,15 @@
     bgmAutoArmed = false;
   }
   function bgmUnlock(event) {
-    // 第一次动手恰好点的是 ♪：交给按钮自己的开/关逻辑，别在这里抢着放再被它关掉
-    if (event && event.target && event.target.closest && event.target.closest('#btnMusic')) { bgmDetach(); return; }
+    // 第一次动手恰好点的是 ♪ / 下一首，或按的是 M / N：交给它们自己的逻辑，别在这里抢着放再被它关掉
+    if (event && event.type === 'keydown' && /^[mn]$/i.test(event.key || '')) { bgmDetach(); return; }
+    if (event && event.target && event.target.closest && event.target.closest('#btnMusic, #btnNext')) { bgmDetach(); return; }
     bgmDetach();
     if (bgmUseFrame) {
       // 外链播放器同样要一次手势才肯出声：重灌一次地址，让它在这次手势里起播
-      bgmFramePlay(true);
       bgmOn = true;
-      btnMusic.classList.add('on');
+      bgmFramePlay(true);
+      syncBgmUI();
       return;
     }
     if (bgmAudio && !bgmAudio.paused) return;   // 已经在放了，别打断
@@ -4553,11 +4618,15 @@
       if (bgmAutoArmed && bgmOn && !bgmUseFrame && bgmAudio && !bgmAudio.paused) bgmDetach();
     }, 900);
   }
-  // 调试用：看音乐到底有没有在走
+  // 调试用：看音乐到底有没有在走，以及现在是歌单第几首
+  window.__bgmEl = () => bgmAudio;
   window.__bgm = () => ({
     on: bgmOn, armed: bgmAutoArmed, frame: bgmUseFrame,
+    track: bgmIdx + 1, total: BGM_COUNT,
+    title: bgmTrack().title, artist: bgmTrack().artist, id: bgmTrack().id,
     paused: bgmAudio ? bgmAudio.paused : null,
     time: bgmAudio ? +bgmAudio.currentTime.toFixed(2) : null,
+    dur: bgmAudio && isFinite(bgmAudio.duration) ? +bgmAudio.duration.toFixed(1) : null,
     ready: bgmAudio ? bgmAudio.readyState : null,
   });
 
